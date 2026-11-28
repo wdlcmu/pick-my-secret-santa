@@ -9,7 +9,12 @@
    reveal — tap, second-tap skip, reduced motion, ES/PT faces —
    including the LOAD-BEARING check: the progress "r" post and the
    reveal_opened event fire at the tap, while the card is still
-   hidden behind the unsealing envelope.
+   hidden behind the unsealing envelope. Sections M/N
+   (Nov 28, 2026) cover the homepage sample's envelope port: the
+   sample cover wears the same envelope and tap choreography,
+   re-seals per person, and its tap fires NO progress post — the
+   sample is a rehearsal, never a reveal, so no draw accounting
+   may move.
    Run: node qa/envelope-test.cjs */
 const { chromium } = require("/opt/muse/assets/spaces/ts-runtime/dist/node_modules/playwright");
 const fs = require("fs");
@@ -483,6 +488,66 @@ const STUBS = () => {
     await p.waitForSelector("#revealCard", { state: "visible", timeout: 3000 });
     check("L: ES organizer back control reads Volver a tu sorteo", (await p.locator("#revealBack").innerText()) === "Volver a tu sorteo",
       await p.locator("#revealBack").innerText());
+    await p.__ctx.close();
+  }
+
+
+  /* ---------- M. Homepage sample envelope (Nov 28, 2026 port) ---------- */
+  {
+    const p = await newPage(SITE_DIR);
+    const perrors = [];
+    p.on("pageerror", (e) => perrors.push(String(e)));
+    await p.goto(BASE + "/", { waitUntil: "domcontentloaded" });
+    await p.waitForSelector(".samplecard .slink", { state: "visible", timeout: 8000 });
+    const progBefore = p.__progress.length;
+    await p.locator(".samplecard .slink").first().click();
+    await p.waitForSelector("#sampleCover", { state: "visible", timeout: 5000 });
+    check("M: sample peek opens sealed — envelope addressed to Maya, sealed line, tap pill",
+      (await p.locator("#sampleEnvFor").innerText()) === "For Maya" &&
+      (await p.locator("#sampleEnvSealed").innerText()) === "Sealed — only you can open it" &&
+      (await p.locator("#sampleEnvTap").innerText()) === "Tap to open");
+    check("M: sample card still hidden behind the envelope", await p.locator("#sampleCard").isHidden());
+    await p.locator("#sampleEnv").screenshot({ path: OUT + "shot-env-sample-sealed.png" });
+    await p.click("#sampleUnwrap");
+    await p.waitForTimeout(200);
+    check("M: mid-unseal the envelope carries unsealing and the card is still hidden",
+      await p.evaluate(() => document.getElementById("sampleEnv").classList.contains("unsealing") &&
+        document.getElementById("sampleCard").hidden));
+    await p.waitForSelector("#sampleCard", { state: "visible", timeout: 3000 });
+    check("M: card lands after the beat, cover hidden", await p.locator("#sampleCover").isHidden());
+    check("M: the sample tap fired no progress posts (no draw accounting)",
+      p.__progress.length === progBefore, JSON.stringify(p.__progress.slice(progBefore)));
+    check("M: no JS errors", perrors.length === 0, perrors.join("; "));
+    await p.locator(".samplecard .slink").nth(1).click();
+    await p.waitForFunction(() => {
+      const c = document.getElementById("sampleCover");
+      return c && !c.hidden && !c.classList.contains("cover-out");
+    }, null, { timeout: 5000 });
+    check("M: re-open re-seals — envelope addressed to Tom, ceremony classes cleared, card hidden",
+      (await p.locator("#sampleEnvFor").innerText()) === "For Tom" &&
+      await p.evaluate(() => !document.getElementById("sampleEnv").classList.contains("unsealing") &&
+        !document.getElementById("sampleEnvWrap").classList.contains("gone") &&
+        document.getElementById("sampleCard").hidden));
+    await p.click("#sampleUnwrap");
+    await p.waitForTimeout(60);
+    await p.click("#sampleUnwrap");
+    await p.waitForTimeout(250);
+    check("M: second tap skips straight to the card",
+      await p.locator("#sampleCard").isVisible() && await p.locator("#sampleCover").isHidden());
+    await p.__ctx.close();
+  }
+
+  /* ---------- N. Sample envelope, reduced motion ---------- */
+  {
+    const p = await newPage(SITE_DIR, { reducedMotion: "reduce" });
+    await p.goto(BASE + "/", { waitUntil: "domcontentloaded" });
+    await p.waitForSelector(".samplecard .slink", { state: "visible", timeout: 8000 });
+    await p.locator(".samplecard .slink").first().click();
+    await p.waitForSelector("#sampleCover", { state: "visible", timeout: 5000 });
+    await p.click("#sampleUnwrap");
+    await p.waitForTimeout(250);
+    check("N: reduced motion opens the sample card instantly",
+      await p.locator("#sampleCard").isVisible() && await p.locator("#sampleCover").isHidden());
     await p.__ctx.close();
   }
 

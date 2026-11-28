@@ -274,8 +274,8 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
   check("app.js stamps groupBody.lang from the record", appSrc.includes("groupBody.lang = rec.lang"));
   check("app.js resolves pt as a language", appSrc.includes('l === "es" || l === "pt"'));
   const idxSrc = fs.readFileSync(new URL("../site/index.html", import.meta.url), "utf8");
-  check("index loads the PT pack at rk66", idxSrc.includes("i18n-pt.js?v=rk66"));
-  check("index loads the ES pack at rk64", idxSrc.includes("i18n-es.js?v=rk64"));
+  check("index loads the PT pack at rk67", idxSrc.includes("i18n-pt.js?v=rk67"));
+  check("index loads the ES pack at rk65", idxSrc.includes("i18n-es.js?v=rk65"));
   check("index loads app.js at rk50", idxSrc.includes("app.js?v=rk50"));
   check("index links the PT page from the homepage", idxSrc.includes('href="/amigo-secreto-online"'));
   check("index declares the pt hreflang", idxSrc.includes('hreflang="pt" href="https://pickmysecretsanta.com/amigo-secreto-online"'));
@@ -1085,9 +1085,13 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
 // the ES/PT packs always said. The accounting contract is pinned
 // below: peek_revealed (reveal_opened) and the progress "r" post
 // fire at the tap, inside firePeekAccounting, never chained to
-// the animation. The SAMPLE keeps its hold box and wiring for now
-// (its envelope port is a separate follow-up), so the sample
-// assertions below survive with the mirror claim removed.
+// the animation. The SAMPLE kept its hold box and wiring for one
+// more day; the Nov 28, 2026 sample port (follow-up #1 of the
+// ship) retired it — the sample cover now wears the same envelope
+// and the same tap choreography on all three sample pages, so
+// the mirror is exact again and the sample assertions below pin
+// the envelope. The sample's tap stays purely local: no
+// accounting fires there, ever — it is a rehearsal, not a reveal.
 {
   const idxSrcH = fs.readFileSync(new URL("../site/index.html", import.meta.url), "utf8");
   const esSrcH = fs.readFileSync(new URL("../site/i18n-es.js", import.meta.url), "utf8");
@@ -1123,30 +1127,38 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
     esSrcH.includes('"reveal.tap_to_open": "Toca para abrir"') && !esSrcH.includes('"#peekLabel"') &&
     ptSrcH.includes('"share.sealed_for": "Selado — só {name} pode abrir"') &&
     ptSrcH.includes('"reveal.tap_to_open": "Toque para abrir"') && !ptSrcH.includes('"#peekLabel"'));
-  check("hold mirror (sample, deferred): the sample gift keeps its hold label and bar; no tap button on either surface",
-    idxSrcH.includes('<span id="sampleUnwrapLabel">Press and hold to unwrap your match</span>') &&
-    idxSrcH.includes('<span class="holdbar" aria-hidden="true"><span id="sampleHoldFill"></span></span>') &&
-    !idxSrcH.includes("sampleTap") && !idxSrcH.includes("peekTap") &&
-    idxSrcH.includes("#holdFill,#sampleHoldFill"));
-  check("envelope: the llms dump shows the envelope on the reveal and keeps the hold line only on the sample",
+  check("envelope (sample): the homepage sample cover is the sealed envelope — addressed face, sealed line, tap pill; the hold label, bar and gift box are gone",
+    idxSrcH.includes('id="sampleUnwrap"') && idxSrcH.includes('class="envbtn"') &&
+    idxSrcH.includes('<span class="env-for" id="sampleEnvFor">For Maya</span>') &&
+    idxSrcH.includes('id="sampleEnvSealed"') && idxSrcH.includes('id="sampleEnvTap"') &&
+    idxSrcH.includes("#sampleCover.cover-out") && idxSrcH.includes("#sampleCard.card-in") &&
+    !idxSrcH.includes("sampleUnwrapLabel") && !idxSrcH.includes("sampleHoldFill") &&
+    !idxSrcH.includes("unwrapbox") && !idxSrcH.includes("holdbar"));
+  const dnoSrcH = fs.readFileSync(new URL("../site/draw-names-online.html", import.meta.url), "utf8");
+  const genSrcH = fs.readFileSync(new URL("../site/secret-santa-generator.html", import.meta.url), "utf8");
+  check("envelope (sample): the draw-names and generator samples wear the same envelope, CSS and wiring; no hold remnant on either",
+    [dnoSrcH, genSrcH].every((s) => s.includes('id="sampleEnv"') && s.includes("wireSampleEnvelope") &&
+      s.includes(".env-lg{") && s.includes("#sampleCard.card-in") &&
+      !s.includes("sampleUnwrapLabel") && !s.includes("sampleHoldFill") && !s.includes("unwrapbox")));
+  check("envelope: the llms dump shows the envelope on the reveal and on the sample; no hold line survives anywhere",
     !idxSrcH.includes("Tap to unwrap your match") && !llmsFullSrc.includes("Tap to unwrap your match") &&
-    llmsFullSrc.includes("Tap to open") &&
-    (llmsFullSrc.match(/Press and hold to unwrap your match/g) || []).length === 1);
-  check("hold mirror (sample, deferred): the sample wiring keeps its hold constants (900 ms hold, 300 ms tap, cancel + keyboard, no tap button)",
-    idxSrcH.includes("wireSampleUnwrap") && idxSrcH.includes("var HOLD_MS = 900") &&
-    idxSrcH.includes("var TAP_MS = 300") &&
-    idxSrcH.includes('btn.addEventListener("pointerup", release)') &&
-    idxSrcH.includes('btn.addEventListener("pointerleave", cancel)') &&
-    idxSrcH.includes('btn.addEventListener("keydown"') &&
-    !idxSrcH.includes('getElementById("sampleTap")'));
-  check("hold mirror (sample, deferred): ES pack gives the sample gift its hold label, once (the reveal's copy is the envelope's now)",
-    esSrcH.includes('"#sampleUnwrapLabel"') && !esSrcH.includes('"#sampleTap"') && !esSrcH.includes('"#peekTap"') &&
-    (esSrcH.match(/Mantén presionado para abrir tu regalo/g) || []).length === 1 &&
-    !esSrcH.includes("O toca para abrir"));
-  check("hold mirror (sample, deferred): PT pack gives the sample gift its hold label, once (the reveal's copy is the envelope's now)",
-    ptSrcH.includes('"#sampleUnwrapLabel"') && !ptSrcH.includes('"#sampleTap"') && !ptSrcH.includes('"#peekTap"') &&
-    (ptSrcH.match(/Pressione e segure para abrir seu presente/g) || []).length === 1 &&
-    !ptSrcH.includes("Ou toque para abrir"));
+    !llmsFullSrc.includes("Press and hold to unwrap your match") &&
+    (llmsFullSrc.match(/Sealed — only you can open it/g) || []).length === 2 &&
+    (llmsFullSrc.match(/Tap to open/g) || []).length === 2);
+  check("envelope (sample): the sample wiring mirrors the reveal's tap session — unsealing class, 400 ms cover fade arming the card, 700 ms finish, re-seal reset; no hold constants survive",
+    idxSrcH.includes("wireSampleEnvelope") && idxSrcH.includes("sampleEnvReset") &&
+    idxSrcH.includes('env.classList.add("unsealing")') &&
+    idxSrcH.includes('classList.add("cover-out")') &&
+    idxSrcH.includes("timers.push(setTimeout(finish, 700))") &&
+    !idxSrcH.includes("wireSampleUnwrap") && !idxSrcH.includes("HOLD_MS") && !idxSrcH.includes("TAP_MS"));
+  check("envelope (sample): the ES pack rewrites the sample envelope's face; the hold label entry is gone",
+    esSrcH.includes('"#sampleEnvFor"') && esSrcH.includes('"#sampleEnvSealed"') && esSrcH.includes('"#sampleEnvTap"') &&
+    esSrcH.includes('"Sellado — solo tú puedes abrirlo"') &&
+    !esSrcH.includes('"#sampleUnwrapLabel"') && !esSrcH.includes("Mantén presionado para abrir tu regalo"));
+  check("envelope (sample): the PT pack rewrites the sample envelope's face; the hold label entry is gone",
+    ptSrcH.includes('"#sampleEnvFor"') && ptSrcH.includes('"#sampleEnvSealed"') && ptSrcH.includes('"#sampleEnvTap"') &&
+    ptSrcH.includes('"Selado — só você pode abrir"') &&
+    !ptSrcH.includes('"#sampleUnwrapLabel"') && !ptSrcH.includes("Pressione e segure para abrir seu presente"));
 }
 
 // ---- Nov 26, 2026 (late): envelope dogfood fixes ----
@@ -1268,7 +1280,7 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
   const SHARED = ['<div class="cdx">', '¿Amigo secreto? Haz el sorteo en español',
     '<section class="block" aria-label="Gift picks">',
     '<section class="block" aria-label="Who made this">',
-    'id="sampleUnwrapLabel"'];
+    'id="sampleEnvFor"'];
   // Nov 23, 2026 (Part 4, Billy's order): the footer Share link
   // is gone from every footer — the old SHARED expectation of
   // href="/share?src=footer" is superseded; absence is asserted

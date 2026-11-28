@@ -806,9 +806,19 @@ window.SS_ES_DOM = [
   "Esto es una muestra. En un sorteo real, solo Maya puede abrir su enlace."
  ],
  [
-  "#sampleUnwrapLabel",
+  "#sampleEnvFor",
   "text",
-  "Mantén presionado para abrir tu regalo"
+  "Para Maya"
+ ],
+ [
+  "#sampleEnvSealed",
+  "text",
+  "Sellado — solo tú puedes abrirlo"
+ ],
+ [
+  "#sampleEnvTap",
+  "text",
+  "Toca para abrir"
  ],
  [
   ".peeklab",

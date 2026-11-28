@@ -601,45 +601,13 @@ localStorage.setItem("fleet_ft2",JSON.stringify(ft));
   }
   .reveal{text-align:center;padding-top:26px}
   #revealCover h2, #revealError h2{font-size:37px;line-height:1.12;margin:14px 0 8px;letter-spacing:-0.02em}
-  /* Press-and-hold unwrap (Nov 20, 2026): the progress bar that
-     fills inside the Peek button while it is held. */
-  .holdbar{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.4);margin-top:10px;overflow:hidden}
-  #holdFill,#sampleHoldFill{display:block;height:100%;width:0;background:#fff;border-radius:3px}
   .reveal .scene{width:150px;height:auto}
-  /* Tap-to-unwrap (Nov 9, 2026): the wrapped gift box. As of the
-     sealed-envelope ship (Nov 26, 2026) this box serves ONLY the
-     homepage sample (#sampleUnwrap, which keeps its press-and-hold
-     mirror for now); the real reveal's #peekBtn wears the envelope
-     below. The box is pure CSS (lid + ribbons in the top band, the
-     label on plain wrap below) so the button's text stays its own
-     in every language. */
-  .unwrapbox{
-    position:relative;display:block;width:min(290px,80vw);min-height:158px;
-    margin:12px auto 6px;padding:76px 18px 22px;color:#fff;text-align:center;
-    border:0;border-radius:16px;cursor:pointer;
-    font-size:20px;font-weight:800;line-height:1.25;
-    background:
-      linear-gradient(#fdf9f0,#fdf9f0) center 0/46px 56px no-repeat,
-      linear-gradient(#fdf9f0,#fdf9f0) 0 38px/100% 16px no-repeat,
-      linear-gradient(#d84047,#d84047) 0 0/100% 56px no-repeat,
-      var(--berry);
-    box-shadow:0 6px 0 var(--berry-dark),0 16px 30px rgba(60,10,10,.22);
-    animation:unwrapWiggle 3.4s ease-in-out infinite;
-  }
-  .unwrapbox::before,.unwrapbox::after{
-    content:"";position:absolute;top:-13px;width:54px;height:30px;
-    border:7px solid #fdf9f0;border-radius:50%;background:transparent;z-index:1;
-  }
-  .unwrapbox::before{left:50%;transform:translateX(-94%) rotate(-24deg)}
-  .unwrapbox::after{left:50%;transform:translateX(-6%) rotate(24deg)}
-  .unwrapbox:active{transform:translateY(3px);box-shadow:0 2px 0 var(--berry-dark),0 8px 16px rgba(60,10,10,.2);animation:none}
-  .unwrapbox:focus-visible{outline:3px solid var(--pine);outline-offset:3px}
-  @keyframes unwrapWiggle{0%,86%,100%{transform:rotate(0deg)}89%{transform:rotate(-1.5deg)}93%{transform:rotate(1.5deg)}97%{transform:rotate(-.8deg)}}
-  @media (prefers-reduced-motion: reduce){.unwrapbox{animation:none}}
   /* Sealed envelope (Nov 26, 2026): the kit cards' name block
      (.env-sm, built by app.js kitEnvelope — the variant kit wears
-     the same rules from variant-draw.css) and the reveal cover's
-     large addressed envelope (.env-lg inside the #peekBtn button).
+     the same rules from variant-draw.css) and the large addressed
+     envelope (.env-lg inside the #peekBtn button on the reveal
+     cover, and inside #sampleUnwrap on the sample cover since
+     the Nov 28, 2026 sample port).
      Paper body, V flap, wax seal, the person's name on the face,
      one sealed line. The sealing is among players only; it
      presents the private link, never a storage claim. */
@@ -741,11 +709,19 @@ localStorage.setItem("fleet_ft2",JSON.stringify(ft));
   body{overflow-anchor:none}
   @keyframes revealCardIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
   #revealCard.card-in{animation:revealCardIn .38s ease-out both}
+  /* Sample seam (Nov 28, 2026): the sample cover and card take
+     the same two classes as the reveal's, so the preview's swap
+     moves exactly like the real link's. */
+  #sampleCover{transition:opacity .3s ease,transform .3s ease}
+  #sampleCover.cover-out{opacity:0;transform:translateY(10px)}
+  #sampleCard.card-in{animation:revealCardIn .38s ease-out both}
   @media (prefers-reduced-motion: reduce){
     .envbtn{animation:none}
     .env-lg .env-flap,.env-lg .env-seal,.env-wrap{transition:none}
     #revealCover{transition:none}
     #revealCard.card-in{animation:none}
+    #sampleCover{transition:none}
+    #sampleCard.card-in{animation:none}
   }
   .matchname{font-size:32px;font-weight:800;letter-spacing:-0.01em;margin:6px 0 2px;color:var(--berry-dark)}
   /* Nov 22, 2026 (mobile audit D2): the reveal moves focus to the
@@ -1003,11 +979,11 @@ localStorage.setItem("fleet_ft2",JSON.stringify(ft));
             <p class="hint" id="sampleOpenHint">This is a sample. Nothing here is a real link.</p>
       <!-- SPEC-SS-SAMPLEFIX-01 (Nov 13, 2026): the peek now mirrors the
            real recipient flow step for step — cover first ("Your secret
-           match is ready." + budget chip), a press-and-hold unwrap
-           (Nov 21, 2026 mirror of the reveal's then-gesture; the
-           real reveal is a tap-to-open sealed envelope since
-           Nov 26, 2026, and the sample's envelope port is a
-           separate follow-up), then
+           match is ready." + budget chip), a tap-to-open sealed
+           envelope (Nov 21, 2026 it mirrored the reveal's
+           then-gesture, press-and-hold; since Nov 28, 2026 it
+           mirrors the reveal's sealed envelope — follow-up #1
+           of the Nov 26 ship), then
            the card (match, featured gift with "What to look for",
            "Gift idea 1 of 6.", and the all-ideas list the real card
            shows). It is labeled an example preview, and the access note
@@ -1019,7 +995,7 @@ localStorage.setItem("fleet_ft2",JSON.stringify(ft));
         <div id="sampleCover">
           <p style="margin:0;font-size:21px;font-weight:800">Your secret match is ready.</p>
           <p class="sub" style="margin:6px 0 10px" id="sampleFor">This one is for Maya.</p>
-          <button class="cta unwrapbox" id="sampleUnwrap" type="button"><span id="sampleUnwrapLabel">Press and hold to unwrap your match</span><span class="holdbar" aria-hidden="true"><span id="sampleHoldFill"></span></span></button>
+          <div class="env-wrap" id="sampleEnvWrap"><button class="envbtn" id="sampleUnwrap" type="button" aria-label="Sealed envelope for Maya. Tap to open it."><span class="env env-lg" id="sampleEnv"><span class="env-flap" aria-hidden="true"></span><span class="env-seal" aria-hidden="true">❄</span><span class="env-for" id="sampleEnvFor">For Maya</span><span class="env-sealedline" id="sampleEnvSealed">Sealed — only you can open it</span><span class="env-tap" id="sampleEnvTap">Tap to open</span></span></button></div>
         </div>
         <div id="sampleCard" hidden>
           <div class="personhero">
@@ -1619,8 +1595,8 @@ function fleetSessionMarks(){
 </script>
 <script src="bank.js?v=2113"></script>
 <script src="core.js?v=2118"></script>
-<script src="i18n-es.js?v=rk64"></script>
-<script src="i18n-pt.js?v=rk66"></script>
+<script src="i18n-es.js?v=rk65"></script>
+<script src="i18n-pt.js?v=rk67"></script>
 <script src="app.js?v=rk50"></script>
 <script>
 /* SPEC-SS-CONVERGE-01 (Nov 18, 2026): the draw tool on this page is
@@ -2782,6 +2758,7 @@ window.FLEET_CFG = {
     var sCard = document.getElementById("sampleCard");
     if (sCover) sCover.hidden = false;
     if (sCard) sCard.hidden = true;
+    if (sampleEnvReset) sampleEnvReset();
     /* SPEC-SS-SAMPLELINKS-01: a re-run unseals every row —
        the sample links hide and the status text returns. */
     rows.forEach(function (li) {
@@ -2817,6 +2794,21 @@ window.FLEET_CFG = {
     var forLine = document.getElementById("sampleFor");
     if (forLine) forLine.textContent = L("This one is for " + NAMES[giver] + ".",
       "Este es para " + NAMES[giver] + ".", "Este é para " + NAMES[giver] + ".");
+    /* Sample envelope port (Nov 28, 2026): the sample cover wears
+       the real reveal's sealed envelope, addressed to the giver —
+       the same face strings the packs carry for the reveal
+       (reveal.env_for / sealed_yours / tap_to_open / env_aria). */
+    var envFor = document.getElementById("sampleEnvFor");
+    if (envFor) envFor.textContent = L("For " + NAMES[giver], "Para " + NAMES[giver], "Para " + NAMES[giver]);
+    var envSealed = document.getElementById("sampleEnvSealed");
+    if (envSealed) envSealed.textContent = L("Sealed — only you can open it",
+      "Sellado — solo tú puedes abrirlo", "Selado — só você pode abrir");
+    var envTap = document.getElementById("sampleEnvTap");
+    if (envTap) envTap.textContent = L("Tap to open", "Toca para abrir", "Toque para abrir");
+    var envBtn = document.getElementById("sampleUnwrap");
+    if (envBtn) envBtn.setAttribute("aria-label", L("Sealed envelope for " + NAMES[giver] + ". Tap to open it.",
+      "Sobre sellado para " + NAMES[giver] + ". Toca para abrirlo.",
+      "Envelope selado para " + NAMES[giver] + ". Toque para abrir."));
     var hi = document.getElementById("sampleHi");
     if (hi) hi.textContent = L("Hi " + NAMES[giver] + ". You got:",
       "Hola, " + NAMES[giver] + ". Te tocó:", "Oi, " + NAMES[giver] + ". Você tirou:");
@@ -2896,6 +2888,7 @@ window.FLEET_CFG = {
     var sCard2 = document.getElementById("sampleCard");
     if (sCover2) sCover2.hidden = false;
     if (sCard2) sCard2.hidden = true;
+    if (sampleEnvReset) sampleEnvReset();
     if (window.requestAnimationFrame) {
       window.requestAnimationFrame(function () { window.dispatchEvent(new Event("scroll")); });
     }
@@ -2908,70 +2901,78 @@ window.FLEET_CFG = {
     assignment: function () { return curAssignment; },
     peekGiver: function () { return peekGiver; }
   };
-  /* SPEC-SS-SAMPLEFIX-01 + hold mirror (Nov 21, 2026): the sample
-     cover unwraps exactly like a real recipient link — the same
-     press-and-hold gesture as app.js wireUnwrap, mirrored constant
-     for constant: a 900 ms hold fills the bar and unwraps, a press
-     released under 300 ms unwraps as a tap, a longer partial press
-     cancels, Space/Enter unwrap from the keyboard. (Nov 23, 2026:
-     the separate "Or tap to unwrap" button is gone from both the
-     sample and the real reveal — the box itself is the only
-     pointer path.) (Nov 26, 2026: the real reveal moved to the
-     sealed envelope, tap to open — app.js wireEnvelope. The
-     sample keeps this hold gesture for now: its envelope port is
-     a separate follow-up, so the sample's gesture temporarily
-     differs from the real reveal's.) The sample re-seals on every
-     re-run (reset() above), so the guard reads the cover itself
-     instead of a one-shot flag: hidden cover = already unwrapped.
-     Purely local: no record, no event. */
-  (function wireSampleUnwrap() {
+  /* Sample envelope port (Nov 28, 2026 — follow-up #1 of the
+     Nov 26 sealed-envelope ship): the sample cover now unwraps
+     exactly like a real recipient link — the same sealed envelope,
+     tap to open, wired as a mirror of app.js's envelope session:
+     tap -> the seal pops and the flap opens -> at 400 ms the
+     envelope and the whole sample cover fade (cover-out) and the
+     card's entrance is armed -> at 700 ms the card lands, rising
+     in (card-in). A second tap mid-animation skips straight to
+     the card; prefers-reduced-motion opens instantly; the native
+     button gives Space/Enter the same click path. The sample
+     re-seals on every re-run and every peek open (reset() and
+     openPeek() above call sampleEnvReset), so the guard reads
+     the cover itself instead of a one-shot flag: hidden cover =
+     already opened. Purely local, exactly as the hold wiring
+     was: no record, no event, no draw accounting of any kind —
+     the sample is a rehearsal, never a reveal. */
+  var sampleEnvReset = null;
+  (function wireSampleEnvelope() {
     var btn = document.getElementById("sampleUnwrap");
     if (!btn) return;
-    var fill = document.getElementById("sampleHoldFill");
-    var raf = 0, t0 = 0;
-    var HOLD_MS = 900;
-    var TAP_MS = 300;
+    var wrap = document.getElementById("sampleEnvWrap");
+    var env = document.getElementById("sampleEnv");
+    var unsealing = false, timers = [], animateCardIn = false;
+    function reducedMotion() {
+      try { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
+      catch (e) { return false; }
+    }
     function sealed() {
       var c = document.getElementById("sampleCover");
       return !!c && !c.hidden;
     }
-    function paint(p) { if (fill) fill.style.width = Math.round(Math.min(1, p) * 100) + "%"; }
     function finish() {
+      for (var i = 0; i < timers.length; i++) clearTimeout(timers[i]);
+      timers = [];
       if (!sealed()) return;
-      cancelAnimationFrame(raf);
       var c = document.getElementById("sampleCover");
       var k = document.getElementById("sampleCard");
       if (c) c.hidden = true;
-      if (k) k.hidden = false;
-      paint(0); // the cover may return on a re-run; its bar starts empty
+      if (k) {
+        k.hidden = false;
+        if (animateCardIn) {
+          k.classList.remove("card-in");
+          void k.offsetWidth; // restart the entrance on a re-open
+          k.classList.add("card-in");
+        }
+      }
     }
-    function step() {
-      var p = (Date.now() - t0) / HOLD_MS;
-      if (p >= 1) { paint(1); finish(); return; }
-      paint(p);
-      raf = requestAnimationFrame(step);
-    }
-    function start(e) {
+    sampleEnvReset = function () {
+      for (var i = 0; i < timers.length; i++) clearTimeout(timers[i]);
+      timers = [];
+      unsealing = false;
+      animateCardIn = false;
+      if (env) env.classList.remove("unsealing");
+      if (wrap) wrap.classList.remove("gone");
+      var c = document.getElementById("sampleCover");
+      if (c) c.classList.remove("cover-out");
+      var k = document.getElementById("sampleCard");
+      if (k) k.classList.remove("card-in");
+    };
+    btn.addEventListener("click", function () {
       if (!sealed()) return;
-      if (e && e.cancelable) e.preventDefault();
-      t0 = Date.now();
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(step);
-    }
-    function cancel() { if (!sealed()) return; cancelAnimationFrame(raf); paint(0); }
-    function release() {
-      if (!sealed()) return;
-      if (t0 && Date.now() - t0 < TAP_MS) { finish(); return; }
-      cancel();
-    }
-    btn.addEventListener("pointerdown", start);
-    btn.addEventListener("pointerup", release);
-    btn.addEventListener("pointerleave", cancel);
-    btn.addEventListener("pointercancel", cancel);
-    btn.addEventListener("contextmenu", function (e) { e.preventDefault(); });
-    btn.addEventListener("click", function (e) { e.preventDefault(); }); // the hold unwraps, not the click
-    btn.addEventListener("keydown", function (e) {
-      if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); finish(); }
+      if (unsealing) { finish(); return; } // second tap skips
+      if (reducedMotion()) { finish(); return; }
+      unsealing = true;
+      if (env) env.classList.add("unsealing");
+      timers.push(setTimeout(function () {
+        animateCardIn = true;
+        if (wrap) wrap.classList.add("gone");
+        var c = document.getElementById("sampleCover");
+        if (c) c.classList.add("cover-out");
+      }, 400));
+      timers.push(setTimeout(finish, 700));
     });
   })();
   var runAuto = false;
