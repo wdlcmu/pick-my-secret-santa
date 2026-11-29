@@ -274,9 +274,9 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
   check("app.js stamps groupBody.lang from the record", appSrc.includes("groupBody.lang = rec.lang"));
   check("app.js resolves pt as a language", appSrc.includes('l === "es" || l === "pt"'));
   const idxSrc = fs.readFileSync(new URL("../site/index.html", import.meta.url), "utf8");
-  check("index loads the PT pack at rk68", idxSrc.includes("i18n-pt.js?v=rk68"));
-  check("index loads the ES pack at rk66", idxSrc.includes("i18n-es.js?v=rk66"));
-  check("index loads app.js at rk53", idxSrc.includes("app.js?v=rk53"));
+  check("index loads the PT pack at rk69", idxSrc.includes("i18n-pt.js?v=rk69"));
+  check("index loads the ES pack at rk67", idxSrc.includes("i18n-es.js?v=rk67"));
+  check("index loads app.js at rk54", idxSrc.includes("app.js?v=rk54"));
   check("index links the PT page from the homepage", idxSrc.includes('href="/amigo-secreto-online"'));
   check("index declares the pt hreflang", idxSrc.includes('hreflang="pt" href="https://pickmysecretsanta.com/amigo-secreto-online"'));
   const ptPage = fs.readFileSync(new URL("../site/amigo-secreto-online.html", import.meta.url), "utf8");
@@ -985,7 +985,7 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
   check("interests: index loads core.js at v2118", idxSrc3.includes("core.js?v=2118"));
   const helperSrc2 = fs.readFileSync(new URL("../site/helper.js", import.meta.url), "utf8");
   check("interests: helper PACK_PIN matches the bumped packs",
-    helperSrc2.includes('PACK_PIN = { es: "rk56", pt: "rk57" }'));
+    helperSrc2.includes('PACK_PIN = { es: "rk57", pt: "rk58" }'));
   const esSrc = fs.readFileSync(new URL("../site/i18n-es.js", import.meta.url), "utf8");
   const ptSrc = fs.readFileSync(new URL("../site/i18n-pt.js", import.meta.url), "utf8");
   for (const [nm, src] of [["ES", esSrc], ["PT", ptSrc]]) {
@@ -1735,8 +1735,8 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
   check("managefind: the entry line gets the manage text-button tap treatment",
     idxM.includes("#manageView .peekentry{") && idxM.includes("min-height:44px"));
   const hlpM = fs.readFileSync(new URL("../site/helper.js", import.meta.url), "utf8");
-  check("managefind: helper pack pins follow the packs (es rk56, pt rk57)",
-    hlpM.includes('PACK_PIN = { es: "rk56", pt: "rk57" }'));
+  check("managefind: helper pack pins follow the packs (es rk57, pt rk58)",
+    hlpM.includes('PACK_PIN = { es: "rk57", pt: "rk58" }'));
 }
 
 // 25. Delight pass (Nov 23, 2026, Billy: "Agree fix all" plus
@@ -2615,6 +2615,48 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
      "secret-santa-generator-with-exclusions.html", "secret-santa-generator-without-email.html", "secret-santa-generator.html",
      "secret-santa-name-picker.html", "secret-snowflake-generator.html", "virtual-secret-santa.html"]
       .every(f => fs.readFileSync(new URL("../site/" + f, import.meta.url), "utf8").includes('href="/variant-draw.css?v=tm4"')));
+}
+
+
+// 36. Wrapped tally (SPEC-SS-WRAPPED-01, Nov 29, 2026): the
+//     recipient marks their gift wrapped on their own link;
+//     the organizer's surfaces show a boolean chip + an
+//     "X of N gifts wrapped" count, from the wrapped-status
+//     endpoint only. Wiring checks (the worker round-trip is
+//     covered by the lane's worker tests; the rendered walk
+//     by the lane's funnel walk).
+{
+  const appSrc36 = fs.readFileSync(new URL("../site/app.js", import.meta.url), "utf8");
+  const idxSrc36 = fs.readFileSync(new URL("../site/index.html", import.meta.url), "utf8");
+  const esSrc36 = fs.readFileSync(new URL("../site/i18n-es.js", import.meta.url), "utf8");
+  const ptSrc36 = fs.readFileSync(new URL("../site/i18n-pt.js", import.meta.url), "utf8");
+  const privSrc36 = fs.readFileSync(new URL("../site/privacy.html", import.meta.url), "utf8");
+  check("36: reveal carries the wrapped block in the card",
+    idxSrc36.includes('id="wrappedBlock"') && idxSrc36.includes('id="wrappedBtn"') &&
+    idxSrc36.includes('id="wrappedHead"') && idxSrc36.includes('id="wrappedLine"'));
+  check("36: app.js writes through the own-code wrapped endpoint",
+    appSrc36.includes("/wrapped") && appSrc36.includes("recipient_wrapped_marked"));
+  check("36: reveal toggle reads the holder's own ow state",
+    appSrc36.includes("extra.ow === true") && appSrc36.includes("ow: data.ow === true") &&
+    appSrc36.includes('T("reveal.wrapped_btn")'));
+  check("36: manage surfaces read the wrapped-status booleans",
+    appSrc36.includes("/wrapped-status") && appSrc36.includes("manage_view.wrapped_chip") &&
+    appSrc36.includes("manage_view.wrapped_summary"));
+  check("36: both organizer renderers take the wrapped booleans",
+    appSrc36.includes("function renderManageRows(box, code, rec, byKey, failed, hasInt, hasWrap)") &&
+    appSrc36.includes("function buildOpensInto(box, rec, byKey, failed, hasInt, hasWrap)"));
+  check("36: ES pack carries the wrapped strings",
+    esSrc36.includes('"reveal.wrapped_btn"') && esSrc36.includes('"manage_view.wrapped_summary"') &&
+    esSrc36.includes('"manage_view.wrapped_chip"'));
+  check("36: PT pack carries the wrapped strings",
+    ptSrc36.includes('"reveal.wrapped_btn"') && ptSrc36.includes('"manage_view.wrapped_summary"') &&
+    ptSrc36.includes('"manage_view.wrapped_chip"'));
+  check("36: privacy discloses the wrapped mark in all three languages",
+    privSrc36.includes("mark your gift as wrapped") &&
+    privSrc36.includes("marcas tu regalo como envuelto") &&
+    privSrc36.includes("marcar seu presente como embrulhado"));
+  check("36: the wrapped chip has its own style",
+    idxSrc36.includes(".pchip.wrapped{"));
 }
 
 console.log(`\ncore tests: ${pass} passed, ${fail} failed`);

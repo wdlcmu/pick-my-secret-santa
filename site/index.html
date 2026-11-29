@@ -405,6 +405,7 @@ localStorage.setItem("fleet_ft2",JSON.stringify(ft));
   .opensview .pchip{font-size:13px;font-weight:800;border-radius:999px;padding:5px 11px;background:#fff;border:2px solid var(--line);color:var(--muted);white-space:nowrap}
   .opensview .pchip.seen{background:#e4efe3;border-color:var(--pine);color:var(--pine-dark)}
   .opensview .pchip.opened{background:#fdf3d8;border-color:var(--gold);color:#6d5312}
+  .opensview .pchip.wrapped{background:#fbe9e7;border-color:var(--berry);color:var(--berry-dark)}
   .opensview .prow button{
     flex:1 1 100%;border-radius:10px;padding:11px 14px;min-height:46px;font-weight:700;font-size:15px;
     border:2px solid var(--pine);background:#fff;color:var(--pine-dark);
@@ -1150,6 +1151,14 @@ localStorage.setItem("fleet_ft2",JSON.stringify(ft));
         <p class="hint" id="interestSavedLine" hidden></p>
         <p class="hint" id="interestSaveNote" hidden></p>
       </section>
+      <section class="block" id="wrappedBlock" hidden style="text-align:left" aria-label="Your gift">
+        <h2 id="wrappedHead">Got your gift wrapped?</h2>
+        <p id="wrappedLine">When your gift is wrapped and ready, mark it here. Your organizer can see that you wrapped it — never who it is for.</p>
+        <div class="btnrow" style="margin-top:10px">
+          <button class="secondary" id="wrappedBtn" type="button" aria-pressed="false">I've wrapped my gift</button>
+        </div>
+        <p class="hint" id="wrappedNote" hidden></p>
+      </section>
       <div id="ownDrawBlock">
         <p id="ownDrawTitle" style="margin:18px 0 0;font-weight:700">Need a draw for another group?</p>
         <p style="margin:8px 0 0"><a class="owndraw-start" id="ownDrawCard" href="https://pickmysecretsanta.com/?src=reveal">Draw names in about 2 minutes</a></p>
@@ -1594,9 +1603,9 @@ function fleetSessionMarks(){
 </script>
 <script src="bank.js?v=2113"></script>
 <script src="core.js?v=2118"></script>
-<script src="i18n-es.js?v=rk66"></script>
-<script src="i18n-pt.js?v=rk68"></script>
-<script src="app.js?v=rk53"></script>
+<script src="i18n-es.js?v=rk67"></script>
+<script src="i18n-pt.js?v=rk69"></script>
+<script src="app.js?v=rk54"></script>
 <script>
 /* SPEC-SS-CONVERGE-01 (Nov 18, 2026): the draw tool on this page is
    the shared single-screen module; its language follows the same

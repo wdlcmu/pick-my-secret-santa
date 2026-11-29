@@ -641,6 +641,66 @@
       paint();
       block.hidden = false;
     })();
+    // Wrapped tally (SPEC-SS-WRAPPED-01, Nov 29, 2026): on
+    // their own private link only — the same gate as the
+    // interests entry above — a person marks their gift
+    // wrapped once it is. One tap toggles and saves at once;
+    // the reveal never waits on it. The mark is a fact about
+    // the giver alone (the worker stores it under their own
+    // code), and the organizer's tally reads it as a boolean
+    // beside the opened status: it can never say who the
+    // gift is for.
+    (function () {
+      var block = el("wrappedBlock");
+      if (!block) return;
+      if (!(revealLinkSource === "short-link" && revealShortCode &&
+          /^[A-Za-z0-9]{8}$/.test(revealShortCode))) return;
+      var wstate = !!(extra && extra.ow === true);
+      var wsaved = wstate;
+      var btn = el("wrappedBtn");
+      var note = el("wrappedNote");
+      function paint() {
+        if (!btn) return;
+        btn.textContent = wstate
+          ? (T("reveal.wrapped_undo_btn") || "Wrapped \u2014 tap to undo")
+          : (T("reveal.wrapped_btn") || "I've wrapped my gift");
+        btn.setAttribute("aria-pressed", wstate ? "true" : "false");
+      }
+      function save() {
+        fetch(LINKS_API + "/" + encodeURIComponent(revealShortCode) + "/wrapped", {
+          method: "POST", headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({ w: wstate })
+        }).then(function (r) {
+          if (!r.ok) throw new Error("bad");
+          wsaved = wstate;
+          if (note) note.hidden = true;
+          try {
+            if (typeof fleetTrack === "function") {
+              fleetTrack("recipient_wrapped_marked", mergeProps({ tool: "secret-santa",
+                wrapped: wstate ? 1 : 0 }, drawIdProps()));
+            }
+          } catch (e) {}
+        }).catch(function () {
+          wstate = wsaved;
+          paint();
+          if (note) {
+            note.textContent = T("reveal.wrapped_save_failed") || "Could not save that just now. Try again in a moment.";
+            note.hidden = false;
+          }
+        });
+      }
+      if (btn) btn.addEventListener("click", function () {
+        wstate = !wstate;
+        paint();
+        save();
+      });
+      var head = el("wrappedHead");
+      if (head) head.textContent = T("reveal.wrapped_heading") || "Got your gift wrapped?";
+      var line = el("wrappedLine");
+      if (line) line.textContent = T("reveal.wrapped_line") || "When your gift is wrapped and ready, mark it here. Your organizer can see that you wrapped it \u2014 never who it is for.";
+      paint();
+      block.hidden = false;
+    })();
     // All-ideas rows (breadth build, Oct 30, 2026; full rows
     // Nov 28, 2026): every pick beyond the featured card, inside
     // the card that only opens after Peek — the cover screen
@@ -4825,7 +4885,7 @@
     return names.slice(0, -1).join(", ") + "," + and + names[names.length - 1];
   }
 
-  function buildOpensInto(box, rec, byKey, failed, hasInt) {
+  function buildOpensInto(box, rec, byKey, failed, hasInt, hasWrap) {
     box.innerHTML = "";
     var wrap = make("div", "pstrip opensview");
     wrap.setAttribute("data-fyg-watch", "");
@@ -4850,6 +4910,17 @@
       fill.style.width = (rec.names.length ? Math.round(opened / rec.names.length * 100) : 0) + "%";
       bar.appendChild(fill);
       wrap.appendChild(bar);
+      // Wrapped tally (SPEC-SS-WRAPPED-01): the organizer's
+      // second count, fed by the wrapped-status booleans
+      // only. Shown only when that read landed — a failed
+      // read leaves the strip exactly as it was.
+      if (hasWrap) {
+        var wcount = 0;
+        rec.names.forEach(function (nm) { if (hasWrap[nm]) wcount++; });
+        wrap.appendChild(make("p", null,
+          TF("manage_view.wrapped_summary", { wrapped: wcount, total: rec.names.length }) ||
+          (wcount + " of " + rec.names.length + " gifts wrapped")));
+      }
       rec.names.forEach(function (nm) {
         var e = byKey[rec.trk.keys[nm]];
         var row = make("div", "prow");
@@ -4882,6 +4953,12 @@
         // page — that this person added interests, never what.
         if (hasInt && hasInt[nm]) {
           row.appendChild(make("span", "pchip intadded", T("manage_view.interests_added_chip") || "Interests added"));
+        }
+        // SPEC-SS-WRAPPED-01: the same boolean discipline as
+        // the interests chip — that this person marked their
+        // gift wrapped, beside their opened state.
+        if (hasWrap && hasWrap[nm]) {
+          row.appendChild(make("span", "pchip wrapped", T("manage_view.wrapped_chip") || "Wrapped"));
         }
         wrap.appendChild(row);
       });
@@ -4925,14 +5002,33 @@
         })
         .catch(function () {});
     }
+    // SPEC-SS-WRAPPED-01: the wrapped booleans load beside
+    // the interests booleans, keyed by name here, by code at
+    // the API; either read failing leaves the strip exactly
+    // as it rendered before this feature.
+    var hasWrapByName = null;
+    var wrapDone = Promise.resolve();
+    if (rec.sl && rec.sl.m && rec.sl.codes) {
+      wrapDone = fetch(GROUPS_API + "/" + encodeURIComponent(rec.sl.m) + "/wrapped-status")
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (d && Array.isArray(d.people)) {
+            var byCodeW = {};
+            d.people.forEach(function (p) { byCodeW[p.c] = !!p.wrapped; });
+            hasWrapByName = {};
+            rec.names.forEach(function (nm) { if (byCodeW[rec.sl.codes[nm]]) hasWrapByName[nm] = true; });
+          }
+        })
+        .catch(function () {});
+    }
     fetch(PROGRESS_API + "?d=" + encodeURIComponent(rec.trk.d) +
       "&ks=" + encodeURIComponent(rec.names.map(function (nm) { return rec.trk.keys[nm]; }).join(",")))
       .then(function (r) { if (!r.ok) throw new Error("bad"); return r.json(); })
       .then(function (data) {
-        return intDone.then(function () { buildOpensInto(box, rec, (data && data.p) || {}, false, hasIntByName); });
+        return Promise.all([intDone, wrapDone]).then(function () { buildOpensInto(box, rec, (data && data.p) || {}, false, hasIntByName, hasWrapByName); });
       })
       .catch(function () {
-        intDone.then(function () { buildOpensInto(box, rec, null, true, hasIntByName); });
+        Promise.all([intDone, wrapDone]).then(function () { buildOpensInto(box, rec, null, true, hasIntByName, hasWrapByName); });
       });
   }
 
@@ -5600,7 +5696,11 @@
         // carries the viewer's own interests (oi) and their
         // match's (mi) — the reveal's interests block and
         // re-deal read them from here, nowhere else.
-        var extra = { oi: data.oi || null, mi: data.mi || null, di: data.di || null };
+        var extra = { oi: data.oi || null, mi: data.mi || null, di: data.di || null,
+          // SPEC-SS-WRAPPED-01: the viewer's own wrapped mark
+          // rides the same object — the reveal's wrapped
+          // toggle reads it from here, nowhere else.
+          ow: data.ow === true };
         function go(skip) {
           extra.skipCeremony = !!skip;
           initReveal(data.p, trk, extra);
@@ -5848,7 +5948,7 @@
     } catch (e) { return ""; }
   }
 
-  function renderManageRows(box, code, rec, byKey, failed, hasInt) {
+  function renderManageRows(box, code, rec, byKey, failed, hasInt, hasWrap) {
     box.innerHTML = "";
     var wrap = make("div", "pstrip opensview");
     wrap.setAttribute("data-fyg-watch", "");
@@ -5875,6 +5975,22 @@
       fill.style.width = (rec.people.length ? Math.round((opened / rec.people.length) * 100) : 0) + "%";
       bar.appendChild(fill);
       wrap.appendChild(bar);
+      // Wrapped tally (SPEC-SS-WRAPPED-01): "X of N gifts
+      // wrapped" over the live roster (revoked people are
+      // out of the draw and out of the count), fed by the
+      // wrapped-status booleans only. Shown only when that
+      // read landed.
+      if (hasWrap) {
+        var wcount = 0, wtotal = 0;
+        rec.people.forEach(function (person) {
+          if (person.x) return;
+          wtotal++;
+          if (hasWrap[person.c]) wcount++;
+        });
+        wrap.appendChild(make("p", null,
+          TF("manage_view.wrapped_summary", { wrapped: wcount, total: wtotal }) ||
+          (wcount + " of " + wtotal + " gifts wrapped")));
+      }
     }
   /* Rename (SPEC-SS-ORGANIZER-EDIT-01): one button per manage
      row, revoked rows included — a dead link's name still shows
@@ -6324,6 +6440,11 @@
         if (hasInt && hasInt[person.c]) {
           row.appendChild(make("span", "pchip intadded", T("manage_view.interests_added_chip") || "Interests added"));
         }
+        // SPEC-SS-WRAPPED-01: the wrapped boolean beside the
+        // opened state, from the wrapped-status endpoint only.
+        if (hasWrap && hasWrap[person.c]) {
+          row.appendChild(make("span", "pchip wrapped", T("manage_view.wrapped_chip") || "Wrapped"));
+        }
       }
       var url = SHORT_BASE + "/s/" + person.c;
       var copyBtn = make("button", "altbtn pact-primary", TF("manage_view.copy_link_for", { name: person.n }) || ("Copy " + person.n + "'s link"));
@@ -6473,14 +6594,27 @@
         }
       })
       .catch(function () {});
+    // SPEC-SS-WRAPPED-01: the per-person wrapped booleans
+    // ride along the same way; a failed read leaves the
+    // rows exactly as they rendered before this feature.
+    var hasWrap = null;
+    var wrapDone = fetch(GROUPS_API + "/" + encodeURIComponent(code) + "/wrapped-status")
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (d && Array.isArray(d.people)) {
+          hasWrap = {};
+          d.people.forEach(function (p) { hasWrap[p.c] = !!p.wrapped; });
+        }
+      })
+      .catch(function () {});
     fetch(PROGRESS_API + "?d=" + encodeURIComponent(rec.d) +
       "&ks=" + encodeURIComponent(rec.people.map(function (p) { return p.k; }).join(",")))
       .then(function (r) { if (!r.ok) throw new Error("bad"); return r.json(); })
       .then(function (data) {
-        return intDone.then(function () { renderManageRows(box, code, rec, (data && data.p) || {}, false, hasInt); });
+        return Promise.all([intDone, wrapDone]).then(function () { renderManageRows(box, code, rec, (data && data.p) || {}, false, hasInt, hasWrap); });
       })
       .catch(function () {
-        intDone.then(function () { renderManageRows(box, code, rec, null, true, hasInt); });
+        Promise.all([intDone, wrapDone]).then(function () { renderManageRows(box, code, rec, null, true, hasInt, hasWrap); });
       });
   }
 
