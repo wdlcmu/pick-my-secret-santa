@@ -1,5 +1,17 @@
 /* Cold-user flow walk for Pick My Secret Santa (Playwright, real Chromium).
-   Run: node qa/flow-test.cjs   (expects the static server on :8931) */
+   Run: node qa/flow-test.cjs   (expects the static server on :8931)
+
+   Reconciled Nov 28, 2026: this walk used to drive the retired
+   wizard (Start -> #step1 -> #groupName -> #step2/#step3). The
+   homepage now opens question-first with the variant-draw form
+   itself (the #tool card: group name, "Who is in?", budget chips,
+   keep-apart pairs, one Draw button), per-row interests are a
+   hidden "surprise" default (SPEC-SS-ENTRY-01), each token carries
+   six dealt picks (SPEC-SS-DEAL-01), duplicate names are flagged
+   live and block the draw, bulk entry is the paste panel (200 max,
+   SPEC-SS-PASTE-01), and a person's link is never printed as page
+   text (SPEC-SS-COLDQA-03) — the tokens below are read from the
+   on-device draw record (ss_draw_v1) the draw itself writes. */
 const { chromium } = require("/opt/muse/assets/spaces/ts-runtime/dist/node_modules/playwright");
 const fs = require("fs");
 
@@ -40,6 +52,35 @@ function check(name, cond, extra) {
     return ctx.newPage();
   }
 
+  /* Helpers for the variant-draw form (the #tool card). */
+  async function fillName(page, i, name) {
+    await page.locator("#tool .vd-person").nth(i).locator(".vd-name").fill(name);
+  }
+  async function addPair(page, aLabel, bLabel) {
+    const open = await page.evaluate(() => document.querySelector("#tool .vd-pairs").open);
+    if (!open) await page.locator("#tool .vd-pairs > summary").click();
+    const row = page.locator("#tool .vd-pairrow");
+    await row.locator(".vd-select").nth(0).selectOption({ label: aLabel });
+    await row.locator(".vd-select").nth(1).selectOption({ label: bLabel });
+    await page.locator("#tool .vd-pairadd").click();
+  }
+  async function drawAndSettle(page) {
+    await page.click("#tool .vd-draw");
+    await page.locator("#tool .vd-share").waitFor({ state: "visible", timeout: 10000 });
+    // The mint is served a 404 by this harness, so every row settles
+    // on the long-link fallback wording once minting resolves.
+    await page.waitForFunction(
+      () => [...document.querySelectorAll("#tool .vd-url")].every(s => s.textContent === "Private link ready"),
+      null, { timeout: 10000 }).catch(() => {});
+  }
+  async function drawTokens(page) {
+    const rec = await page.evaluate(() => JSON.parse(localStorage.getItem("ss_draw_v1")));
+    return rec.links.map(l => l.token);
+  }
+  async function parseAll(page, tokens) {
+    return page.evaluate(ts => ts.map(t => window.SS_CORE.parseToken(t)), tokens);
+  }
+
   /* ---------- Desktop: full organizer walk ---------- */
   const page = await newServedPage({ viewport: { width: 1280, height: 900 } });
   const errors = [];
@@ -47,7 +88,7 @@ function check(name, cond, extra) {
   await page.goto(BASE + "/", { waitUntil: "networkidle" });
   check("page loads with no JS errors", errors.length === 0, errors.join("; "));
   check("hero headline present",
-    await page.locator("h1").first().innerText() === "Draw Secret Santa names in secret.");
+    await page.locator("h1").first().innerText() === "The easiest Secret Santa generator for drawing names.");
   check("exactly one hero CTA", await page.locator(".hero .cta").count() === 1);
   await page.screenshot({ path: OUT + "shot-hero-desktop.png" });
 
@@ -57,43 +98,49 @@ function check(name, cond, extra) {
   const words = rendered.split(/\s+/).filter(Boolean);
   console.log("rendered initial view words:", words.length);
 
+  // Question-first opening: the draw form itself is the opening —
+  // no start gate. Four blank name rows wait under the who-is-in
+  // question, and the hero CTA lands the organizer on the first one.
+  check("draw form is the opening (four blank name rows, no start gate)",
+    await page.locator("#tool .vd-person").count() === 4);
+  const whoLabel = await page.evaluate(() => {
+    const els = [...document.querySelectorAll("#tool .vd-label")];
+    const f = els.find(e => e.textContent.includes("Who is in?"));
+    return f ? f.textContent : "";
+  });
+  check("form leads with the who-is-in question", whoLabel.includes("3 to 200 people"), whoLabel);
   await page.click("#startBtn");
-  await page.waitForTimeout(450);
-  check("step 1 visible after Start", await page.locator("#step1").isVisible());
-  await page.fill("#groupName", "Office Crew");
-  // budget: choose $50-$100 (third chip)
-  await page.locator("#budgetChips .chip").nth(2).click();
-  await page.click("#toStep2");
-  check("step 2 visible", await page.locator("#step2").isVisible());
+  await page.waitForTimeout(600);
+  check("Start lands on the first name field",
+    await page.evaluate(() => !!document.activeElement && document.activeElement.classList.contains("vd-name")));
+
+  await page.locator("#tool .vd-groupwrap .vd-input").fill("Office Crew");
+  // budget: choose $50-$100 (third band chip)
+  await page.locator("#tool .vd-chips .vd-chip").nth(2).click();
   const names = ["Ana", "Ben", "Cleo", "Dev", "Esme"];
   for (let i = 0; i < names.length; i++) {
-    if (i >= 4) await page.click("#addPerson");
-    await page.locator("#peopleRows .prow").nth(i).locator(".pname").fill(names[i]);
+    if (i >= 4) await page.click("#tool button.vd-add:not(.vd-pastebtn)");
+    await fillName(page, i, names[i]);
   }
-  // give Cleo a cooking hint (her match's gift should lean cooking)
-  await page.locator("#peopleRows .prow").nth(2).locator(".phint").selectOption("cooking");
-  await page.click("#toStep3");
-  check("step 3 visible", await page.locator("#step3").isVisible());
-  // keep Ana and Ben apart: add a pair row (defaults select the first two people)
-  await page.click("#addPair");
-  await page.click("#drawBtn");
-  await page.waitForTimeout(200);
-  check("step 4 (share) visible", await page.locator("#step4").isVisible());
-  const cardCount = await page.locator(".sharecard").count();
-  check("one share card per person", cardCount === 5, cardCount);
+  // keep Ana and Ben apart
+  await addPair(page, "Ana", "Ben");
+  const pairChip = await page.locator("#tool .vd-pairchips .vd-pairchip").first().innerText().catch(() => "");
+  check("kept-apart pair is chipped", pairChip.includes("Ana") && pairChip.includes("Ben"), pairChip);
 
-  const links = await page.locator(".sharecard .link").allInnerTexts();
-  check("every card carries a private link",
+  await drawAndSettle(page);
+  const rowCount = await page.locator("#tool .vd-links .vd-link").count();
+  check("one link row per person", rowCount === 5, rowCount);
+  const rowNames = await page.locator("#tool .vd-links .vd-link").evaluateAll(
+    rows => rows.map(r => r.getAttribute("data-for")));
+  check("link rows are the five people",
+    JSON.stringify([...rowNames].sort()) === JSON.stringify([...names].sort()), rowNames.join(","));
+
+  const tokens = await drawTokens(page);
+  const links = tokens.map(t => BASE + "/#p=" + t);
+  check("every person carries a private link",
     links.every(l => l.includes("#p=")), links[0]);
   // Decode every token in-page and verify the draw end to end.
-  const verify = await page.evaluate((links) => {
-    const out = [];
-    for (const l of links) {
-      const tok = l.split("#p=")[1];
-      out.push(window.SS_CORE.parseToken(tok));
-    }
-    return out;
-  }, links);
+  const verify = await parseAll(page, tokens);
   check("all tokens parse", verify.every(Boolean));
   const givers = verify.map(p => p.you).sort();
   const receivers = verify.map(p => p.got).sort();
@@ -103,10 +150,18 @@ function check(name, cond, extra) {
   const ana = verify.find(p => p.you === "Ana"), ben = verify.find(p => p.you === "Ben");
   check("kept-apart pair honored both ways", ana.got !== "Ben" && ben.got !== "Ana",
     `Ana->${ana.got} Ben->${ben.got}`);
+  check("group name baked into every token",
+    verify.every(p => p.g === "Office Crew"));
   check("budget label baked into every token",
     verify.every(p => p.b === "$50-$100"));
-  check("every match has 3 gift picks", verify.every(p => Array.isArray(p.pi) && p.pi.length === 3));
-  check("private links stay short enough to forward", links.every(l => l.length < 300), Math.max(...links.map(l => l.length)));
+  check("every match has 6 gift picks", verify.every(p => Array.isArray(p.pi) && p.pi.length === 6));
+  console.log("longest private link:", Math.max(...links.map(l => l.length)));
+  // The wizard-era pin was <300, when a token carried 3 picks.
+  // Since SPEC-SS-DEAL-01 (Nov 22) each token carries six picks,
+  // and the long link is the fallback — production forwards the
+  // minted short link. Pin the fallback's true current scale so
+  // a payload change that balloons it still trips here.
+  check("private links stay short enough to forward", links.every(l => l.length < 500), Math.max(...links.map(l => l.length)));
   await page.screenshot({ path: OUT + "shot-share-desktop.png", fullPage: false });
 
   /* ---------- Reveal: open Esme's link fresh ---------- */
@@ -126,7 +181,9 @@ function check(name, cond, extra) {
   const got = await rpage.locator("#gotName").innerText();
   const esmePayload = verify.find(p => p.you === "Esme");
   check("revealed match matches the token", got === esmePayload.got, got + " vs " + esmePayload.got);
-  check("gift card visible", await rpage.locator(".giftcard").isVisible());
+  // Scoped to the reveal card: the homepage sample card is also a
+  // .giftcard and sits earlier in the DOM, hidden on this view.
+  check("gift card visible", await rpage.locator("#revealCard .giftcard").isVisible());
   const gift1 = await rpage.locator("#giftName").innerText();
   const pickNames = await rpage.evaluate((ids) =>
     ids.map(id => (window.SS_BANK.ideas.find(i => i.id === id) || {}).name), esmePayload.pi);
@@ -134,9 +191,9 @@ function check(name, cond, extra) {
   // Full-rows gift list (Nov 28, 2026): no paging — pick 2's
   // full row is already on the card with zero taps, and the
   // carousel controls are gone.
-  const rowNames = await rpage.locator("#allPicks .askrow h4").allInnerTexts();
+  const rowNames2 = await rpage.locator("#allPicks .askrow h4").allInnerTexts();
   check("picks 2+ render in full under the featured card",
-    JSON.stringify(rowNames) === JSON.stringify(pickNames.slice(1)), rowNames.join(" | "));
+    JSON.stringify(rowNames2) === JSON.stringify(pickNames.slice(1)), rowNames2.join(" | "));
   check("no carousel controls remain",
     (await rpage.locator("#anotherPick").count()) === 0 &&
     (await rpage.locator("#prevPick").count()) === 0);
@@ -165,29 +222,22 @@ function check(name, cond, extra) {
   /* ---------- Error paths ---------- */
   const epage = await newServedPage({ viewport: { width: 390, height: 844 } });
   await epage.goto(BASE + "/", { waitUntil: "networkidle" });
-  await epage.click("#startBtn"); await epage.waitForTimeout(400);
-  await epage.click("#toStep2");
-  await epage.locator("#peopleRows .prow").nth(0).locator(".pname").fill("Solo");
-  await epage.locator("#peopleRows .prow").nth(1).locator(".pname").fill("Duo");
-  await epage.click("#toStep3");
+  await fillName(epage, 0, "Solo");
+  await fillName(epage, 1, "Duo");
+  await epage.click("#tool .vd-draw");
+  await epage.waitForTimeout(300);
   check("two names blocked with a plain error",
-    (await epage.locator("#err2").isVisible()) &&
-    (await epage.locator("#err2").innerText()).includes("at least three"));
-  // Impossible draw: 3 people, A apart from both others.
-  await epage.locator("#peopleRows .prow").nth(2).locator(".pname").fill("Trio");
-  await epage.click("#toStep3");
-  check("step 3 reached with 3 names", await epage.locator("#step3").isVisible());
-  // pair row 1: Solo <> Duo (add + defaults). Pair 2: Solo <> Trio.
-  await epage.click("#addPair");
-  await epage.click("#addPair");
-  const pairRows = epage.locator("#pairRows .pairrow");
-  await pairRows.nth(1).locator("select").nth(0).selectOption({ index: 0 }); // Solo
-  await pairRows.nth(1).locator("select").nth(1).selectOption({ index: 2 }); // Trio
-  await epage.click("#drawBtn");
-  await epage.waitForTimeout(200);
-  check("impossible draw stays on step 3 with error",
-    (await epage.locator("#step3").isVisible()) &&
-    (await epage.locator("#err3").innerText()).includes("cannot work"));
+    (await epage.locator("#tool .vd-err").isVisible()) &&
+    (await epage.locator("#tool .vd-err").innerText()).includes("at least 3 names"));
+  // Impossible draw: 3 people, Solo kept apart from both others.
+  await fillName(epage, 2, "Trio");
+  await addPair(epage, "Solo", "Duo");
+  await addPair(epage, "Solo", "Trio");
+  await epage.click("#tool .vd-draw");
+  await epage.waitForTimeout(300);
+  check("impossible draw stays on the form with error",
+    (await epage.locator("#tool .vd-form").isVisible()) &&
+    (await epage.locator("#tool .vd-err").innerText()).includes("No fair draw fits these rules"));
   // Tampered link.
   await epage.goto(BASE + "/#p=garbagegarbage", { waitUntil: "networkidle" });
   await epage.locator("#revealError").waitFor({ state: "visible", timeout: 4000 }).catch(() => {});
@@ -197,146 +247,106 @@ function check(name, cond, extra) {
   /* ---------- Duplicate names ---------- */
   const dpage = await newServedPage({ viewport: { width: 390, height: 844 } });
   await dpage.goto(BASE + "/", { waitUntil: "networkidle" });
-  await dpage.click("#startBtn"); await dpage.waitForTimeout(400);
-  await dpage.click("#toStep2");
   for (const [i, n] of ["Sam", "Sam", "Jo"].entries()) {
-    await dpage.locator("#peopleRows .prow").nth(i).locator(".pname").fill(n);
+    await fillName(dpage, i, n);
   }
-  await dpage.click("#toStep3");
-  await dpage.click("#drawBtn");
-  await dpage.locator("#dupeWarn").waitFor({ state: "visible", timeout: 4000 }).catch(() => {});
-  check("duplicate names trigger the check-twice warning",
-    await dpage.locator("#dupeWarn").isVisible());
+  // The current form flags duplicates live, while typing, and the
+  // draw itself refuses them — two private links for one name
+  // would mix up who got whom.
+  await dpage.locator("#tool .vd-dupeflag").waitFor({ state: "visible", timeout: 4000 }).catch(() => {});
+  check("duplicate names are flagged while typing",
+    (await dpage.locator("#tool .vd-dupeflag").isVisible()) &&
+    (await dpage.locator("#tool .vd-dupeflag").innerText()).includes("Two people are named Sam"));
+  await dpage.click("#tool .vd-draw");
+  await dpage.waitForTimeout(300);
+  check("duplicate names block the draw with a plain error",
+    (await dpage.locator("#tool .vd-err").isVisible()) &&
+    (await dpage.locator("#tool .vd-err").innerText()).includes("Two people share a name") &&
+    (await dpage.locator("#tool .vd-share").isHidden()));
 
   /* ---------- Unicode names roundtrip ---------- */
   const upage = await newServedPage({ viewport: { width: 390, height: 844 } });
   await upage.goto(BASE + "/", { waitUntil: "networkidle" });
-  await upage.click("#startBtn"); await upage.waitForTimeout(400);
-  await upage.click("#toStep2");
   for (const [i, n] of ["Zoë", "小明", "Renée"].entries()) {
-    await upage.locator("#peopleRows .prow").nth(i).locator(".pname").fill(n);
+    await fillName(upage, i, n);
   }
-  await upage.click("#toStep3");
-  await upage.click("#drawBtn");
-  await upage.locator(".sharecard .link").first().waitFor({ state: "visible", timeout: 4000 }).catch(() => {});
-  const ulinks = await upage.locator(".sharecard .link").allInnerTexts();
-  const uverify = await upage.evaluate((links) =>
-    links.map(l => window.SS_CORE.parseToken(l.split("#p=")[1])), ulinks);
+  await drawAndSettle(upage);
+  const utokens = await drawTokens(upage);
+  const uverify = await parseAll(upage, utokens);
   check("unicode names survive the token roundtrip",
     uverify.every(Boolean) &&
     JSON.stringify(uverify.map(p => p.you).sort()) === JSON.stringify(["Zoë", "小明", "Renée"].sort()));
 
-  /* ---------- Bulk add: 25-person paste, mobile, end to end ---------- */
+  /* ---------- Paste a list: 25 people, mobile, end to end ---------- */
   const bpage = await newServedPage({ viewport: { width: 390, height: 844 } });
   const berrors = [];
   bpage.on("pageerror", e => berrors.push(String(e)));
   await bpage.goto(BASE + "/", { waitUntil: "networkidle" });
-  await bpage.click("#startBtn"); await bpage.waitForTimeout(400);
-  await bpage.click("#toStep2");
-  await bpage.click("#bulkToggle");
-  check("bulk panel opens", await bpage.locator("#bulkPanel").isVisible());
+  await bpage.click("#tool .vd-pastebtn");
+  check("paste panel opens", await bpage.locator("#tool .vd-pastepanel").isVisible());
   const lines25 = [];
   for (let i = 1; i <= 25; i++) lines25.push("Person " + String(i).padStart(2, "0"));
-  lines25[0] = "Person 01, cooking";
-  lines25[1] = "Person 02, COZY";
-  lines25[2] = "Person 03, surprise me";
-  lines25.splice(5, 0, ""); // an empty line is skipped quietly
-  await bpage.fill("#bulkText", lines25.join("\n"));
-  await bpage.click("#bulkAdd");
-  const bSummary = await bpage.locator("#bulkSummary").innerText();
-  check("25-person paste says Added 25 people", bSummary.includes("Added 25 people."), bSummary);
-  check("25 rows after import", await bpage.locator("#peopleRows .prow").count() === 25,
-    await bpage.locator("#peopleRows .prow").count());
-  check("comma interest imported",
-    await bpage.locator("#peopleRows .prow").nth(0).locator(".phint").inputValue() === "cooking");
-  check("interest match does not care about case",
-    await bpage.locator("#peopleRows .prow").nth(1).locator(".phint").inputValue() === "cozy");
-  check("surprise me imported as its own value",
-    await bpage.locator("#peopleRows .prow").nth(2).locator(".phint").inputValue() === "surprise");
-  await bpage.click("#drawNowBtn");
-  await bpage.waitForTimeout(200);
-  check("25-person draw reaches the share step", await bpage.locator("#step4").isVisible());
-  check("25 share cards", await bpage.locator(".sharecard").count() === 25,
-    await bpage.locator(".sharecard").count());
-  const blinks = await bpage.locator(".sharecard .link").allInnerTexts();
-  const bverify = await bpage.evaluate((links) =>
-    links.map(l => window.SS_CORE.parseToken(l.split("#p=")[1])), blinks);
+  lines25.push("");           // an empty line is skipped quietly
+  lines25.push("Person 07");  // an exact repeat is counted, not re-added
+  await bpage.fill("#tool .vd-pastearea", lines25.join("\n"));
+  await bpage.click("#tool .vd-pasteadd");
+  const bNote = await bpage.locator("#tool .vd-pastenote").innerText();
+  check("25-person paste says 25 names added", bNote.includes("25 names added"), bNote);
+  check("paste counts the repeated name", bNote.includes("1 duplicate skipped"), bNote);
+  const bFilled = await bpage.evaluate(() =>
+    [...document.querySelectorAll("#tool .vd-person .vd-name")].filter(i => i.value.trim()).length);
+  check("25 filled rows after paste", bFilled === 25, bFilled);
+  await drawAndSettle(bpage);
+  check("25 link rows", await bpage.locator("#tool .vd-links .vd-link").count() === 25,
+    await bpage.locator("#tool .vd-links .vd-link").count());
+  const btokens = await drawTokens(bpage);
+  const bverify = await parseAll(bpage, btokens);
   check("25-person tokens all parse", bverify.every(Boolean));
   check("25-person draw: nobody drew themself", bverify.every(p => p.you !== p.got));
-  check("25-person draw: every match has 3 gift picks",
-    bverify.every(p => Array.isArray(p.pi) && p.pi.length === 3));
+  check("25-person draw: every match has 6 gift picks",
+    bverify.every(p => Array.isArray(p.pi) && p.pi.length === 6));
   check("bulk walk had no JS errors", berrors.length === 0, berrors.join("; "));
   const boverflow = await bpage.evaluate(() =>
     document.documentElement.scrollWidth - document.documentElement.clientWidth);
-  check("no horizontal overflow at 390px after big import", boverflow <= 0, boverflow);
+  check("no horizontal overflow at 390px after big paste", boverflow <= 0, boverflow);
 
-  /* ---------- Bulk add: cap at 100, unknown interest, duplicates ---------- */
+  /* ---------- Paste a list: the 200 cap and duplicate counting ---------- */
   const cpage2 = await newServedPage({ viewport: { width: 390, height: 844 } });
   await cpage2.goto(BASE + "/", { waitUntil: "networkidle" });
-  await cpage2.click("#startBtn"); await cpage2.waitForTimeout(400);
-  await cpage2.click("#toStep2");
-  await cpage2.click("#bulkToggle");
-  const big = ["Maria, cooking", "Sam, skateboarding", "Maria, tech", ", books"];
-  for (let i = 4; i <= 105; i++) big.push("Guest " + i);
-  await cpage2.fill("#bulkText", big.join("\n"));
-  await cpage2.click("#bulkAdd");
-  const cSummary = await cpage2.locator("#bulkSummary").innerText();
-  check("cap summary says Added 100 people", cSummary.includes("Added 100 people."), cSummary);
-  check("cap summary counts lines over the limit",
-    cSummary.includes("5 lines skipped — over the 100 person limit."), cSummary);
-  check("cap summary counts the line with no name",
-    cSummary.includes("1 line skipped. Each line needs a name first."), cSummary);
-  check("cap summary flags the unknown interest",
-    cSummary.includes("1 name had an interest we do not know."), cSummary);
-  check("rows stop at 100", await cpage2.locator("#peopleRows .prow").count() === 100,
-    await cpage2.locator("#peopleRows .prow").count());
-  check("first Maria kept her cooking interest",
-    await cpage2.locator("#peopleRows .prow").nth(0).locator(".phint").inputValue() === "cooking");
-  check("unknown interest imported as blank",
-    await cpage2.locator("#peopleRows .prow").nth(1).locator(".phint").inputValue() === "");
-  check("duplicate Maria imported as her own row",
-    await cpage2.locator("#peopleRows .prow").nth(2).locator(".pname").inputValue() === "Maria");
-  await cpage2.click("#drawNowBtn");
-  await cpage2.locator("#dupeWarn").waitFor({ state: "visible", timeout: 4000 }).catch(() => {});
-  check("imported duplicate names trigger the check-twice warning",
-    await cpage2.locator("#dupeWarn").isVisible());
-  check("100 share cards after capped import",
-    await cpage2.locator(".sharecard").count() === 100);
+  await cpage2.click("#tool .vd-pastebtn");
+  const big = ["Maria", "Sam", "Maria"];
+  for (let i = 4; i <= 204; i++) big.push("Guest " + i);
+  await cpage2.fill("#tool .vd-pastearea", big.join("\n"));
+  await cpage2.click("#tool .vd-pasteadd");
+  const cNote = await cpage2.locator("#tool .vd-pastenote").innerText();
+  check("cap note says 200 names added", cNote.includes("200 names added"), cNote);
+  check("cap note counts the duplicate", cNote.includes("1 duplicate skipped"), cNote);
+  check("cap note counts who did not fit", cNote.includes("3 did not fit (200 people max)"), cNote);
+  const cFilled = await cpage2.evaluate(() =>
+    [...document.querySelectorAll("#tool .vd-person .vd-name")].filter(i => i.value.trim()).length);
+  check("rows stop at 200", cFilled === 200, cFilled);
+  await drawAndSettle(cpage2);
+  check("200 link rows after capped paste",
+    await cpage2.locator("#tool .vd-links .vd-link").count() === 200,
+    await cpage2.locator("#tool .vd-links .vd-link").count());
 
-  /* ---------- Bulk add: CSV file + a Surprise me draw ---------- */
+  /* ---------- Paste a list: commas and semicolons separate too ---------- */
   const fpage = await newServedPage({ viewport: { width: 390, height: 844 } });
   await fpage.goto(BASE + "/", { waitUntil: "networkidle" });
-  await fpage.click("#startBtn"); await fpage.waitForTimeout(400);
-  await fpage.click("#toStep2");
-  await fpage.click("#bulkToggle");
-  await fpage.locator("#bulkFile").setInputFiles({
-    name: "group.csv", mimeType: "text/csv",
-    buffer: Buffer.from("Ana,cooking\nBen,Books\nCleo\n", "utf8")
-  });
-  await fpage.waitForFunction(
-    () => !document.getElementById("bulkSummary").hidden, null, { timeout: 4000 }).catch(() => {});
-  const fSummary = await fpage.locator("#bulkSummary").innerText();
-  check("CSV file says Added 3 people", fSummary.includes("Added 3 people."), fSummary);
-  check("CSV first column is the name",
-    await fpage.locator("#peopleRows .prow").nth(0).locator(".pname").inputValue() === "Ana");
-  check("CSV second column is the interest",
-    await fpage.locator("#peopleRows .prow").nth(0).locator(".phint").inputValue() === "cooking");
-  check("CSV interest match does not care about case",
-    await fpage.locator("#peopleRows .prow").nth(1).locator(".phint").inputValue() === "books");
-  check("CSV row with no interest stays blank",
-    await fpage.locator("#peopleRows .prow").nth(2).locator(".phint").inputValue() === "");
-  await fpage.locator("#peopleRows .prow").nth(2).locator(".phint").selectOption("surprise");
-  check("surprise option stores its own value",
-    await fpage.locator("#peopleRows .prow").nth(2).locator(".phint").inputValue() === "surprise");
-  await fpage.click("#toStep3");
-  await fpage.click("#drawBtn");
-  await fpage.waitForTimeout(200);
-  check("surprise draw reaches the share step", await fpage.locator("#step4").isVisible());
-  const flinks = await fpage.locator(".sharecard .link").allInnerTexts();
-  const fverify = await fpage.evaluate((links) =>
-    links.map(l => window.SS_CORE.parseToken(l.split("#p=")[1])), flinks);
-  check("surprise draw tokens parse with 3 picks each",
-    fverify.every(p => p && Array.isArray(p.pi) && p.pi.length === 3));
+  await fpage.click("#tool .vd-pastebtn");
+  await fpage.fill("#tool .vd-pastearea", "Ana; Ben, Cleo\nDana");
+  await fpage.click("#tool .vd-pasteadd");
+  const fNote = await fpage.locator("#tool .vd-pastenote").innerText();
+  check("mixed separators say 4 names added", fNote.includes("4 names added"), fNote);
+  const fNames = await fpage.evaluate(() =>
+    [...document.querySelectorAll("#tool .vd-person .vd-name")].map(i => i.value).filter(v => v.trim()));
+  check("separated names land in order",
+    JSON.stringify(fNames) === JSON.stringify(["Ana", "Ben", "Cleo", "Dana"]), fNames.join(","));
+  await drawAndSettle(fpage);
+  const ftokens = await drawTokens(fpage);
+  const fverify = await parseAll(fpage, ftokens);
+  check("separated-names draw tokens parse with 6 picks each",
+    fverify.every(p => p && Array.isArray(p.pi) && p.pi.length === 6));
 
   await browser.close();
   console.log(`\nflow tests: ${pass} passed, ${fail} failed`);
