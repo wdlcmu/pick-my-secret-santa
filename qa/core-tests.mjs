@@ -326,12 +326,12 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
     "secret-santa-for-remote-teams.html", "secret-santa-generator-for-classroom.html", "secret-santa-generator-no-sign-up.html",
     "secret-santa-generator-with-exclusions.html", "secret-santa-generator-without-email.html", "secret-santa-generator.html",
     "secret-santa-name-picker.html", "secret-snowflake-generator.html", "virtual-secret-santa.html"];
-  check("all 16 variant draw surfaces load variant-draw.js (versioned ?v=tm4 since the circulation copy pass)",
-    variantPages.every(f => fs.readFileSync(new URL("../site/" + f, import.meta.url), "utf8").includes('src="/variant-draw.js?v=tm4"')));
+  check("all 16 variant draw surfaces load variant-draw.js (versioned ?v=tm5 since the circulation return-path fix, SPEC-SS-CIRC-02)",
+    variantPages.every(f => fs.readFileSync(new URL("../site/" + f, import.meta.url), "utf8").includes('src="/variant-draw.js?v=tm5"')));
   const idxSrc2 = fs.readFileSync(new URL("../site/index.html", import.meta.url), "utf8");
   check("homepage draw surface mounts the shared variant draw (SPEC-SS-CONVERGE-01)",
-    idxSrc2.includes('data-vdraw data-lang="en"') && idxSrc2.includes('src="/variant-draw.js?v=tm4"') &&
-    idxSrc2.includes('href="/variant-draw.css?v=tm3"'));
+    idxSrc2.includes('data-vdraw data-lang="en"') && idxSrc2.includes('src="/variant-draw.js?v=tm5"') &&
+    idxSrc2.includes('href="/variant-draw.css?v=tm4"'));
   // Ask strings: keys exist in both packs with identical key sets.
   const askKeys = ["ask_words.recipient_helper", "ask_words.recipient_privacy",
     "ask_words.chip_grill", "ask_words.chip_trails", "ask_words.chip_chair"];
@@ -2564,6 +2564,57 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
   check("34 strip: both packs carry the new strip and no pack keeps the old one",
     es34.includes("✓ Enlace privado por persona") && pt34.includes("✓ Link privado por pessoa") &&
     !es34.includes("✓ Sin correos · ✓ El organizador") && !pt34.includes("✓ Sem e-mails · ✓ O organizador"));
+}
+
+// 35. SPEC-SS-CIRC-02 (Nov 29, 2026): the variant pages' return
+// path — a saved-draw restore strip on the module that runs the
+// draw on every generator page, plus the still-to-send names line
+// in the variant kit (homepage-kit parity). The strip is the
+// second session's door for draws whose links never landed: the
+// forensic's first opens all arrive within hours or never, and
+// the manage page alone was returning only ~1 in 5 organizers.
+{
+  const vd35 = fs.readFileSync(new URL("../site/variant-draw.js", import.meta.url), "utf8");
+  const vdCss35 = fs.readFileSync(new URL("../site/variant-draw.css", import.meta.url), "utf8");
+  check("35: variant kit names who is still to send in EN/ES/PT",
+    vd35.includes('stillToSend: function (names) { return "Still to send: " + names + "."; }') &&
+    vd35.includes('stillToSend: function (names) { return "Aún por enviar: " + names + "."; }') &&
+    vd35.includes('stillToSend: function (names) { return "Ainda por enviar: " + names + "."; }'));
+  check("35: restore strip strings exist in EN/ES/PT",
+    vd35.includes('savedTitle: "Your draw is saved on this device"') &&
+    vd35.includes('savedTitle: "Tu sorteo está guardado en este dispositivo"') &&
+    vd35.includes('savedTitle: "Seu sorteio está salvo neste aparelho"') &&
+    vd35.includes('savedKeep: "Keep sending links"') &&
+    vd35.includes('savedKeep: "Seguir enviando enlaces"') &&
+    vd35.includes('savedKeep: "Continuar enviando os links"'));
+  check("35: strip never renders where the homepage saved-draw section owns the return (one door per page)",
+    vd35.includes('if (document.getElementById("savedDraw")) return;'));
+  check("35: strip lazy-loads core.js on surfaces that ship without it, like the draw does",
+    vd35.includes('loadScript("/core.js").then(function () { paintRestoreStrip(); })'));
+  check("35: strip loads the record only when every token parses and names its owner",
+    vd35.includes('function loadSavedDraw()') &&
+    vd35.includes('var C = window.SS_CORE;') &&
+    vd35.includes('p = C.parseToken(l.token)') &&
+    vd35.includes('if (!p || p.you !== l.for) return null;'));
+  check("35: Keep sending re-renders the kit from the record with the mint settled",
+    vd35.includes('restoredRec.mintSettled = true;') &&
+    vd35.includes('renderShare(restoredRec);'));
+  check("35: a fresh kit render retires the strip",
+    vd35.includes('if (restoreStripEl) { restoreStripEl.remove(); restoreStripEl = null; }'));
+  check("35: paintKit paints the still-to-send names into the kit",
+    vd35.includes('share.querySelector(".vd-still")') &&
+    vd35.includes('S.stillToSend(leftNames.join(", "))') &&
+    vd35.includes('share.appendChild(el("p", "vd-still", ""));'));
+  check("35: strip + still styles exist in variant-draw.css",
+    vdCss35.includes('.vd-restore{') && vdCss35.includes('.vd-still{') &&
+    vdCss35.includes('.vd-restore-hide{'));
+  check("35: all 16 variant surfaces carry the tm4 stylesheet pin too",
+    ["amigo-invisible.html", "amigo-secreto-online.html", "amigo-secreto-sin-correo.html",
+     "amigo-secreto.html", "draw-names-online.html", "gift-exchange-name-draw.html", "kris-kringle-generator.html",
+     "secret-santa-for-remote-teams.html", "secret-santa-generator-for-classroom.html", "secret-santa-generator-no-sign-up.html",
+     "secret-santa-generator-with-exclusions.html", "secret-santa-generator-without-email.html", "secret-santa-generator.html",
+     "secret-santa-name-picker.html", "secret-snowflake-generator.html", "virtual-secret-santa.html"]
+      .every(f => fs.readFileSync(new URL("../site/" + f, import.meta.url), "utf8").includes('href="/variant-draw.css?v=tm4"')));
 }
 
 console.log(`\ncore tests: ${pass} passed, ${fail} failed`);

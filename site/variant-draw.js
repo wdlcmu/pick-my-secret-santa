@@ -117,6 +117,10 @@
     sharedOf: function (sent, total) { return sent + " de " + total + " links compartilhados deste aparelho."; },
     sharedMark: "Compartilhado deste aparelho \u2713",
     allHandedOff: "Todos os links compartilhados deste aparelho.",
+    stillToSend: function (names) { return "Ainda por enviar: " + names + "."; },
+    savedTitle: "Seu sorteio está salvo neste aparelho",
+    savedKeep: "Continuar enviando os links",
+    savedHide: "Ocultar",
     shareToolPre: "Conhece outro grupo que faz amigo secreto? ",
     shareToolLink: "Compartilhe a ferramenta",
     guardLine: "Seu grupo não pode ver suas combinações até você enviar os links.",
@@ -217,6 +221,10 @@
     sharedOf: function (sent, total) { return sent + " de " + total + " enlaces compartidos desde este dispositivo."; },
     sharedMark: "Compartido desde este dispositivo \u2713",
     allHandedOff: "Todos los enlaces compartidos desde este dispositivo.",
+    stillToSend: function (names) { return "Aún por enviar: " + names + "."; },
+    savedTitle: "Tu sorteo está guardado en este dispositivo",
+    savedKeep: "Seguir enviando enlaces",
+    savedHide: "Ocultar",
     shareToolPre: "¿Conoces otro grupo que haga el amigo secreto? ",
     shareToolLink: "Comparte la herramienta",
     guardLine: "Tu grupo no puede ver a quién le tocó hasta que les envíes sus enlaces.",
@@ -317,6 +325,10 @@
     sharedOf: function (sent, total) { return sent + " of " + total + " links shared from this device."; },
     sharedMark: "Shared from this device \u2713",
     allHandedOff: "All links handed off.",
+    stillToSend: function (names) { return "Still to send: " + names + "."; },
+    savedTitle: "Your draw is saved on this device",
+    savedKeep: "Keep sending links",
+    savedHide: "Hide",
     shareToolPre: "Know another group doing Secret Santa? ",
     shareToolLink: "Share the tool",
     guardLine: "Your group can't see their matches until you send their links.",
@@ -1561,6 +1573,17 @@
       prog.textContent = (total > 0 && sent.length === total)
         ? S.allHandedOff : S.sharedOf(sent.length, total);
     }
+    var stillEl = share.querySelector(".vd-still");
+    if (stillEl) {
+      // SPEC-SS-CIRC-02: name who is left, not just the count —
+      // the homepage kit has named them all along (app.js
+      // buildProgress); the walk outlines the NEXT card, this
+      // line names the whole remainder at a glance.
+      var leftNames = [];
+      rec.links.forEach(function (l) { if (l.for !== own && sent.indexOf(l.for) === -1) leftNames.push(l.for); });
+      stillEl.textContent = (leftNames.length && sent.length < total) ? S.stillToSend(leftNames.join(", ")) : "";
+      stillEl.hidden = !stillEl.textContent;
+    }
     var toolLineEl = share.querySelector(".vd-sharetool");
     if (toolLineEl) toolLineEl.hidden = !(total > 0 && sent.length === total);
     var nextFound = false;
@@ -1804,6 +1827,10 @@
   }
 
   function renderShare(rec) {
+    // SPEC-SS-CIRC-02: the kit replaces the restore strip —
+    // whichever draw is being (re)rendered, the strip has done
+    // its job the moment the kit is on screen.
+    if (restoreStripEl) { restoreStripEl.remove(); restoreStripEl = null; }
     share.innerHTML = "";
     share.appendChild(el("h3", "vd-h3", S.kitHead));
     share.appendChild(el("p", "vd-explainer", S.kitExplainer));
@@ -1821,6 +1848,7 @@
       share.appendChild(el("p", "vd-fallback", S.fallbackNote));
     }
     share.appendChild(el("p", "vd-progress", ""));
+    share.appendChild(el("p", "vd-still", ""));
     // SPEC-SS-SHAREKIT-01 (Nov 20, 2026): the share-the-tool line —
     // the kit's one quiet ask, rendered hidden and shown by
     // paintKit only in the kit_all_handed_off state, never before
@@ -2446,6 +2474,111 @@
       saveDraft();
     }
   }
+  /* SPEC-SS-CIRC-02 (Nov 29, 2026): the saved-draw restore strip
+     — the variant pages' half of the return path. This module's
+     header promises a draw made here "shows up in the homepage's
+     saved-draw and manage surfaces on a return visit", but nothing
+     told a returning organizer that, and an organizer who came
+     back to THIS page (a bookmark, a search result, the same
+     ChatGPT link that first brought them) met a fresh empty form:
+     their draw sat on the device, invisible. The Nov 23 draw-death
+     forensic is why this matters: draws that ever circulate get
+     their first recipient open within hours or never, so a second
+     session is the only revival a quiet draw gets — and the
+     manage page's 21.9% return rate says most organizers never
+     find their way back at all. The strip is that session's door:
+     the saved progress, who is still to send, Keep sending (the
+     kit itself, re-rendered from the record — the walk's marks
+     live in the record, so it resumes exactly where it stopped),
+     and the manage page for watching opens. It renders only where
+     the homepage's saved-draw section does not exist (that section
+     is the same door, richer — one door per page), only for a
+     record that validates the way the homepage's own load does
+     (every token parses and names its owner), and it never blocks
+     the form: the form stays live below it, and Hide puts it away
+     for this visit. No new state is written; the record is
+     untouched until a kit action marks it, exactly as before. */
+  var restoredRec = null;
+  var restoreStripEl = null;
+  function loadSavedDraw() {
+    try {
+      // The core arrives as window.SS_CORE (core.js loads ahead of
+      // this module on every surface); there is no bare CORE in
+      // this scope — the one older bare reference elsewhere in
+      // this file fails silent inside its own try/catch, and this
+      // loader must not inherit that failure.
+      var C = window.SS_CORE;
+      if (!C) return null;
+      var raw = localStorage.getItem("ss_draw_v1");
+      if (!raw) return null;
+      var rec = JSON.parse(raw);
+      if (!rec || !Array.isArray(rec.links) || rec.links.length < 3) return null;
+      for (var i = 0; i < rec.links.length; i++) {
+        var l = rec.links[i];
+        if (!l || typeof l.for !== "string" || typeof l.token !== "string") return null;
+        var p = null;
+        try { p = C.parseToken(l.token); } catch (e) {}
+        if (!p || p.you !== l.for) return null;
+      }
+      return rec;
+    } catch (e) { return null; }
+  }
+  function paintRestoreStrip() {
+    if (document.getElementById("savedDraw")) return;
+    if (restoreStripEl) return;
+    if (!window.SS_CORE) {
+      // Several variant surfaces load no core.js at all — the draw
+      // lazy-loads it on Draw (the chain below in this module).
+      // The strip needs the same courtesy: load it, then paint.
+      loadScript("/core.js").then(function () { paintRestoreStrip(); }).catch(function () {});
+      return;
+    }
+    var rec = loadSavedDraw();
+    if (!rec) return;
+    restoredRec = rec;
+    var sent = handedOthers(rec);
+    var total = othersTotal(rec);
+    var ownS = ownNameFor(rec);
+    var left = [];
+    rec.links.forEach(function (l) { if (l.for !== ownS && sent.indexOf(l.for) === -1) left.push(l.for); });
+    var strip = el("div", "vd-restore");
+    strip.appendChild(el("p", "vd-restore-line",
+      S.savedTitle + (rec.group ? " \u00b7 " + rec.group : "")));
+    strip.appendChild(el("p", "vd-restore-sub",
+      (total > 0 && !left.length) ? S.allHandedOff : S.sharedOf(sent.length, total)));
+    if (left.length) strip.appendChild(el("p", "vd-restore-sub", S.stillToSend(left.join(", "))));
+    var btns = el("div", "vd-restore-btns");
+    if (left.length) {
+      var keep = el("button", "vd-sharebtn vd-restore-keep", S.savedKeep);
+      keep.type = "button";
+      keep.addEventListener("click", function () {
+        // The mint settled when the draw was made; say so, so the
+        // re-rendered kit reads "Link ready", never "Preparing".
+        restoredRec.mintSettled = true;
+        form.hidden = true;
+        setFormChrome(false);
+        share.hidden = false;
+        renderShare(restoredRec);
+        mount.scrollIntoView({ block: "start" });
+      });
+      btns.appendChild(keep);
+    }
+    if (rec.sl && rec.sl.m) {
+      var mo = el("a", "vd-manage-open", S.manageOpen);
+      mo.href = BASE + "/g/" + rec.sl.m;
+      mo.target = "_blank";
+      mo.rel = "noopener";
+      btns.appendChild(mo);
+    }
+    var hide = el("button", "vd-restore-hide", S.savedHide);
+    hide.type = "button";
+    hide.addEventListener("click", function () { strip.remove(); restoreStripEl = null; });
+    btns.appendChild(hide);
+    strip.appendChild(btns);
+    card.insertBefore(strip, form);
+    restoreStripEl = strip;
+  }
+
   function restoreDraft() {
     var raw = storeRead(DRAFT_KEY);
     if (!raw) return;
@@ -2458,6 +2591,7 @@
       names_bucket: namesBucket(d.names.length) });
   }
   restoreDraft();
+  paintRestoreStrip();
   window.__SS_VDRAW_APPLY__ = applyPrefill;
   /* SPEC-SS-GROUPNAME-01: the generator, exposed in the same
      spirit as the bridge above so the suite and the rendered
