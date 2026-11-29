@@ -276,7 +276,7 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
   const idxSrc = fs.readFileSync(new URL("../site/index.html", import.meta.url), "utf8");
   check("index loads the PT pack at rk67", idxSrc.includes("i18n-pt.js?v=rk67"));
   check("index loads the ES pack at rk65", idxSrc.includes("i18n-es.js?v=rk65"));
-  check("index loads app.js at rk51", idxSrc.includes("app.js?v=rk51"));
+  check("index loads app.js at rk52", idxSrc.includes("app.js?v=rk52"));
   check("index links the PT page from the homepage", idxSrc.includes('href="/amigo-secreto-online"'));
   check("index declares the pt hreflang", idxSrc.includes('hreflang="pt" href="https://pickmysecretsanta.com/amigo-secreto-online"'));
   const ptPage = fs.readFileSync(new URL("../site/amigo-secreto-online.html", import.meta.url), "utf8");
@@ -444,23 +444,29 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
 }
 
 
-// 15. Gift-idea telemetry (Nov 20, 2026): the reveal carousel advance
-//     fires gift_idea_next with the position now on screen and the
-//     pick's bank id; the match-card save carries the same position
-//     on the existing artifact_created event (no second save event).
+// 15. Gift-idea telemetry (Nov 20, 2026; rewritten Nov 28, 2026):
+//     the carousel advance fired gift_idea_next with the position
+//     on screen and the pick's bank id until the full-rows gift
+//     list retired the carousel — the two paging events go quiet
+//     by design, every pick renders on the card, and the
+//     match-card save carries the featured pick (position 1) on
+//     the existing artifact_created event (no second save event).
 {
   const appSrcT = fs.readFileSync(new URL("../site/app.js", import.meta.url), "utf8");
-  check("app.js fires gift_idea_next from the carousel advance",
-    appSrcT.includes('fleetTrack("gift_idea_next"') &&
-    appSrcT.includes("trackGiftIdeaNext(pickIdx % picks.length + 1, picks[pickIdx % picks.length])"));
-  check("gift_idea_next carries position, pick id and draw id props",
-    appSrcT.includes("position: position") && appSrcT.includes("pick_id: pick && pick.id") &&
-    appSrcT.includes('}, drawIdProps()));'));
-  check("match-card artifact carries the on-screen gift position",
+  check("full-rows ship: the carousel paging trackers are retired",
+    !appSrcT.includes('fleetTrack("gift_idea_next"') &&
+    !appSrcT.includes('fleetTrack("gift_idea_prev"') &&
+    appSrcT.includes("go quiet by design"));
+  check("full-rows ship: picks 2+ render as full concise rows",
+    appSrcT.includes('make("div", "askrow")') &&
+    appSrcT.includes("picks.slice(1).forEach") &&
+    appSrcT.includes('det.className = "giftspec"') &&
+    appSrcT.includes('T("reveal.what_to_look_for")'));
+  check("match-card artifact carries the featured gift position",
     appSrcT.includes("trackArtifact(giftPosition, pick,") &&
     appSrcT.includes("aProps.position = giftPosition") &&
     appSrcT.includes("aProps.save_route = saveRoute") &&
-    appSrcT.includes('saveCardImage(payload, picks[pickIdx % picks.length], pickIdx % picks.length + 1)'));
+    appSrcT.includes("saveCardImage(payload, picks[0], 1)"));
   // The sealed-receipt picture delivers through the same mechanism
   // (Nov 21, 2026): no data-URL anchor download remains in
   // saveReceiptImage, and the sealed-receipt artifact carries its
@@ -1030,12 +1036,12 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
     (dnoSrc.match(/about 2 minutes/g) || []).length === 1 &&
     dnoSrc.includes("<h1>Draw names online in about 2 minutes.</h1>") &&
     !dnoSrc.includes("not even you. About 2 minutes."));
-  check("simfix 3: index carries the carousel previous control",
-    idxSrcF.includes('id="prevPick"'));
-  check("simfix 3: app.js wires previous with its own telemetry event",
-    appSrcF.includes('el("prevPick")') && appSrcF.includes("gift_idea_prev") &&
-    appSrcF.includes("function trackGiftIdeaPrev"));
-  check("simfix 3: packs label the previous control",
+  check("simfix 3 (superseded Nov 28, 2026): index carries no carousel controls; save stands alone",
+    !idxSrcF.includes('id="prevPick"') && !idxSrcF.includes('id="anotherPick"') &&
+    idxSrcF.includes('id="saveCard"'));
+  check("simfix 3 (superseded): app.js no longer wires previous or next",
+    !appSrcF.includes('el("prevPick")') && !appSrcF.includes('el("anotherPick")'));
+  check("simfix 3: packs keep the retired previous/next labels, now unread",
     esSrc.includes('"#prevPick"') && ptSrc.includes('"#prevPick"'));
   check("simfix 4: the after-gifts handback uses the one name in EN, ES and PT",
     idxSrcF.includes('id="ownDrawAfter" href="/?via=own#tool">Start your own draw</a>') &&

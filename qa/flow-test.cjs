@@ -131,9 +131,15 @@ function check(name, cond, extra) {
   const pickNames = await rpage.evaluate((ids) =>
     ids.map(id => (window.SS_BANK.ideas.find(i => i.id === id) || {}).name), esmePayload.pi);
   check("gift pick is pick #1 from the token", gift1 === pickNames[0], gift1);
-  await rpage.click("#anotherPick");
-  const gift2 = await rpage.locator("#giftName").innerText();
-  check("another pick cycles", gift2 === pickNames[1], gift2);
+  // Full-rows gift list (Nov 28, 2026): no paging — pick 2's
+  // full row is already on the card with zero taps, and the
+  // carousel controls are gone.
+  const rowNames = await rpage.locator("#allPicks .askrow h4").allInnerTexts();
+  check("picks 2+ render in full under the featured card",
+    JSON.stringify(rowNames) === JSON.stringify(pickNames.slice(1)), rowNames.join(" | "));
+  check("no carousel controls remain",
+    (await rpage.locator("#anotherPick").count()) === 0 &&
+    (await rpage.locator("#prevPick").count()) === 0);
   // Save-card produces a real PNG download.
   const dlPromise = rpage.waitForEvent("download", { timeout: 5000 }).catch(() => null);
   await rpage.click("#saveCard");

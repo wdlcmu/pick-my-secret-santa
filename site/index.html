@@ -1140,8 +1140,6 @@ localStorage.setItem("fleet_ft2",JSON.stringify(ft));
         <p class="hint" id="giftCount" style="margin:10px 0 0"></p>
       </div>
       <div class="navrow" style="justify-content:center">
-        <button class="secondary" id="prevPick" type="button">Previous gift idea</button>
-        <button class="secondary" id="anotherPick" type="button">Next gift idea</button>
         <button class="secondary" id="saveCard" type="button">Save my match card</button>
       </div>
       <section class="block" id="interestBlock" hidden style="text-align:left" aria-label="Your interests">
@@ -1164,8 +1162,7 @@ localStorage.setItem("fleet_ft2",JSON.stringify(ft));
       </section>
       <section class="block" style="text-align:left" aria-label="All your gift ideas">
         <h2>All your gift ideas</h2>
-        <ul id="allPicks" style="margin:0;padding-left:20px;text-align:left"></ul>
-        <p class="hint">Tap Next gift idea on the card above for full details.</p>
+        <div id="allPicks"></div>
       </section>
       <div class="handback-card" id="ownDrawAfterGifts">
         <p class="handback-card-title" id="ownDrawAfterTitle">Want to organize your own Secret Santa?</p>
@@ -1598,7 +1595,7 @@ function fleetSessionMarks(){
 <script src="core.js?v=2118"></script>
 <script src="i18n-es.js?v=rk65"></script>
 <script src="i18n-pt.js?v=rk67"></script>
-<script src="app.js?v=rk51"></script>
+<script src="app.js?v=rk52"></script>
 <script>
 /* SPEC-SS-CONVERGE-01 (Nov 18, 2026): the draw tool on this page is
    the shared single-screen module; its language follows the same

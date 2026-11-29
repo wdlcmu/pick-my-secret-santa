@@ -641,21 +641,36 @@
       paint();
       block.hidden = false;
     })();
-    // All-ideas list (breadth build, Oct 30, 2026): every pick's
-    // bank name at a glance, inside the card that only opens
-    // after Peek — the cover screen still shows no gift data,
-    // and the list holds only this person's own pick names.
-    // SPEC-SS-RECIPQA11-01 (Nov 11, 2026): the list starts at
-    // gift 2 — pick 1 is already the featured card directly
-    // above ("Gift idea 1 of 6"), so printing it again as list
-    // item 1 put one fact twice on one screen. Card + list
-    // together still show every pick exactly once.
+    // All-ideas rows (breadth build, Oct 30, 2026; full rows
+    // Nov 28, 2026): every pick beyond the featured card, inside
+    // the card that only opens after Peek — the cover screen
+    // still shows no gift data. The Oct 30 list printed bank
+    // names only and sent readers back to the carousel for
+    // substance; the Nov 28 diagnosis showed 89% never paged,
+    // so picks 2+ now render as full concise rows — category,
+    // name, why line, spec behind the row's own "What to look
+    // for" expander — the concise format the Recipient Ask
+    // results use. SPEC-SS-RECIPQA11-01 (Nov 11, 2026) still
+    // holds: the rows start at gift 2 — pick 1 is the featured
+    // card directly above, so card + rows together show every
+    // pick exactly once.
     var allList = el("allPicks");
     if (allList) {
       picks.slice(1).forEach(function (p) {
-        var li = document.createElement("li");
-        li.textContent = p.name;
-        allList.appendChild(li);
+        var row = make("div", "askrow");
+        row.appendChild(make("span", "cat", "\uD83C\uDF81 " + (p.category || (T("reveal.gift_idea_category_fallback") || "Gift idea"))));
+        row.appendChild(make("h4", null, p.name));
+        row.appendChild(make("p", null, p.why || p.blurb || ""));
+        if (p.spec) {
+          var det = document.createElement("details");
+          det.className = "giftspec";
+          var sum = document.createElement("summary");
+          sum.textContent = T("reveal.what_to_look_for") || "What to look for";
+          det.appendChild(sum);
+          det.appendChild(make("p", "spec", p.spec));
+          row.appendChild(det);
+        }
+        allList.appendChild(row);
       });
     }
     /* Gift-depth door (SPEC-SS-GIFTDOOR-01, warroom NEW IDEA 05):
@@ -1012,9 +1027,14 @@
       "Travel": "\u2708\uFE0F", "Experience": "\uD83C\uDF9F\uFE0F", "Sentimental": "\u2764\uFE0F",
       "Kid": "\uD83E\uDDF8", "Practical — good for anyone": "\uD83D\uDD27"
     };
-    var pickIdx = 0;
+    // Full-rows gift list (Nov 28, 2026): the carousel is
+    // retired. The featured card always shows pick 1, and
+    // picks 2+ render in full directly below it (the allPicks
+    // rows), so every pick's substance is on the card with
+    // zero taps. The counter still names this card's place
+    // in the set: idea 1 of N.
     function showPick() {
-      var p = picks[pickIdx % picks.length];
+      var p = picks[0];
       var cat = p.category || (T("reveal.gift_idea_category_fallback") || "Gift idea");
       el("giftCat").textContent = (CAT_ICONS[cat] ? CAT_ICONS[cat] + " " : "\uD83C\uDF81 ") + cat;
       el("giftName").textContent = p.name;
@@ -1022,7 +1042,7 @@
       // category + name + ONE why line. The blurb is a near-
       // duplicate second description and no longer renders; the
       // buying detail (spec) sits behind the "What to look for"
-      // expander, shut again on every cycle.
+      // expander, shut on every render.
       el("giftWhy").textContent = p.why || p.blurb || "";
       el("giftSpec").textContent = p.spec;
       var gw = el("giftSpecWrap");
@@ -1031,8 +1051,8 @@
       // visible without pressing the button and counting.
       var gc = el("giftCount");
       if (gc) gc.textContent = picks.length > 1
-        ? (TF("reveal.gift_idea_counter", { i: pickIdx % picks.length + 1, total: picks.length }) ||
-          ("Gift idea " + (pickIdx % picks.length + 1) + " of " + picks.length + "."))
+        ? (TF("reveal.gift_idea_counter", { i: 1, total: picks.length }) ||
+          ("Gift idea 1 of " + picks.length + "."))
         : "";
     }
     /* Sealed-envelope reveal (Nov 26, 2026): the cover's gift box
@@ -1415,27 +1435,16 @@
         });
       });
     })();
-    el("anotherPick").addEventListener("click", function () {
-      pickIdx++;
-      showPick();
-      trackGiftIdeaNext(pickIdx % picks.length + 1, picks[pickIdx % picks.length]);
-    });
-    // Nov 21, 2026 (full-flow sim, Opportunity 3): the carousel
-    // only went forward, so an idea tapped past was a full loop
-    // away. Previous steps back through the same picks; hidden
-    // when there is only one pick to show.
-    var prevBtn = el("prevPick");
-    if (prevBtn) {
-      prevBtn.hidden = picks.length < 2;
-      prevBtn.addEventListener("click", function () {
-        if (picks.length < 2) return;
-        pickIdx = ((pickIdx - 1) % picks.length + picks.length) % picks.length;
-        showPick();
-        trackGiftIdeaPrev(pickIdx % picks.length + 1, picks[pickIdx % picks.length]);
-      });
-    }
+    // Full-rows gift list (Nov 28, 2026): the Previous/Next
+    // carousel controls (Nov 20-21, 2026) are retired — every
+    // pick now renders in full on the card (featured pick
+    // above, concise rows below), so there is nothing to page
+    // and gift_idea_next / gift_idea_prev go quiet by design.
+    // Save keeps the featured pick, exactly as it did whenever
+    // pick 1 was on screen (7 of 8 saves in the Nov 21-28
+    // diagnosis window fired at pick 1).
     el("saveCard").addEventListener("click", function () {
-      saveCardImage(payload, picks[pickIdx % picks.length], pickIdx % picks.length + 1);
+      saveCardImage(payload, picks[0], 1);
     });
     /* SPEC-SS-REVEALBATCH-01 (Nov 23, 2026): skip the repeat
        ceremony. extra.skipCeremony is set by initShortReveal
@@ -2911,43 +2920,13 @@
       }
     } catch (e) {}
   }
-  function trackGiftIdeaNext(position, pick) {
-    // Measurement (Nov 20, 2026): the carousel advance was the one
-    // unmeasured reveal interaction — recipients opened reveals
-    // with no signal on whether ideas 2-6 were ever seen. Fires on
-    // every Next tap with the position now on screen (1 again
-    // after the wrap) and that pick's bank id. Counts and ids
-    // only: no name, no match, no token. Browse depth for a
-    // reveal derives from these events — max(position) across a
-    // person's gift_idea_next events, with reveal_opened as the
-    // position-1 baseline — so no separate depth event exists.
-    try {
-      if (typeof fleetTrack === "function") {
-        fleetTrack("gift_idea_next", mergeProps({
-          tool: "secret-santa",
-          position: position,
-          pick_id: pick && pick.id ? pick.id : "",
-          link_source: revealLinkSource || "share-link"
-        }, drawIdProps()));
-      }
-    } catch (e) {}
-  }
-  function trackGiftIdeaPrev(position, pick) {
-    // Nov 21, 2026: the mirror of gift_idea_next for the new
-    // Previous control — same shape (position now on screen,
-    // that pick's bank id, counts and ids only), so browse
-    // depth reads the same way in both directions.
-    try {
-      if (typeof fleetTrack === "function") {
-        fleetTrack("gift_idea_prev", mergeProps({
-          tool: "secret-santa",
-          position: position,
-          pick_id: pick && pick.id ? pick.id : "",
-          link_source: revealLinkSource || "share-link"
-        }, drawIdProps()));
-      }
-    } catch (e) {}
-  }
+  // gift_idea_next / gift_idea_prev RETIRED (Nov 28, 2026):
+  // the trackers that measured the reveal carousel's Next and
+  // Previous taps (Nov 20-21, 2026) are gone with the carousel
+  // itself — the full-rows gift list renders every pick on the
+  // card, so there is nothing to page and the two events go
+  // quiet by design. Gift engagement now reads from
+  // gift_list_viewed and the match-card saves.
   function trackArtifact(giftPosition, pick, saveRoute) {
     // The match-card save already fired artifact_created; the
     // gift position on screen at save time rides the same event
