@@ -3267,7 +3267,14 @@
      one ready-to-paste message for the whole group chat. It
      announces the draw and the budget, and says private links
      are coming one by one. It carries NO link and NO match:
-     links stay per-person, as the flow has always worked. */
+     links stay per-person, as the flow has always worked.
+     Circulation copy pass (Nov 28, 2026, SPEC-SS-CIRC-01):
+     every handoff template (per-person invite, this
+     announcement, the nudge, the group reminder — EN/ES/PT,
+     app.js and variant-draw.js alike) now also states the
+     tap takes seconds and needs no account or email: the
+     two facts the Nov 28 funnel read showed recipients
+     could not see (35.2% of minted links ever opened). */
   function groupMessageText(group, band) {
     var es = group
       ? TF("messages.group_message_with_group", { group: group, budget: bandDisplay(band) })
@@ -3276,7 +3283,7 @@
     var head = group
       ? "🎅 " + group + " Secret Santa is on! The names are drawn, budget " + band + "."
       : "🎅 Secret Santa is on! The names are drawn, budget " + band + ".";
-    return head + " Watch your messages: I'll send each of you your own private link. When yours arrives, keep it to yourself \u2014 it shows only your match.";
+    return head + " Watch your messages: I'll send each of you your own private link. When yours arrives, tap it to see your match \u2014 it takes seconds, and no account or email is needed. Keep it to yourself \u2014 it shows only your match.";
   }
 
   function groupMessageCard(group, band) {
@@ -3568,10 +3575,10 @@
       var msg = rec.customGroup
         ? (TF("messages.per_person_with_group", { group: rec.group, budget: bandDisplay(rec.bf || rec.budget), url: url, name: link.for }) ||
           ("🎅 You're in! " + rec.group + " Secret Santa is on, budget " + (rec.bf || rec.budget) +
-            ". Here's your private link: " + url + "\nTap it to reveal who you got, and add what you're into so your Santa gets gift ideas for you. It shows only your match. Keep it to yourself: anyone with the link can open it."))
+            ". Here's your private link: " + url + "\nTap it to reveal who you got, and add what you're into so your Santa gets gift ideas for you. It takes seconds, and no account or email is needed. It shows only your match. Keep it to yourself: anyone with the link can open it."))
         : (TF("messages.per_person_no_group", { budget: bandDisplay(rec.bf || rec.budget), url: url, name: link.for }) ||
           ("🎅 You're in! Secret Santa is on, budget " + (rec.bf || rec.budget) +
-            ". Here's your private link: " + url + "\nTap it to reveal who you got, and add what you're into so your Santa gets gift ideas for you. It shows only your match. Keep it to yourself: anyone with the link can open it."));
+            ". Here's your private link: " + url + "\nTap it to reveal who you got, and add what you're into so your Santa gets gift ideas for you. It takes seconds, and no account or email is needed. It shows only your match. Keep it to yourself: anyone with the link can open it."));
       // SPEC-SS-OWNCARD-01 / SPEC-SS-ONEMSG-01: one action builder
       // for every card — own card gets See my match / Copy my link,
       // everyone else gets the single full-message button.
@@ -4804,7 +4811,7 @@
     return (TF("messages.nudge", { name: name, url: url, budget: bandDisplay(rec.bf || rec.budget) }) ||
     ("Hi " + name + " 🎅 A quick reminder from your Secret Santa organizer: " +
       "your private link is still waiting for you: " + url + " " +
-      "Tap it to see who you got (budget " + (rec.bf || rec.budget) + "), and add what you're into so your Santa gets gift ideas for you. " +
+      "Tap it to see who you got (budget " + (rec.bf || rec.budget) + ") \u2014 it takes seconds, and no account or email is needed \u2014 and add what you're into so your Santa gets gift ideas for you. " +
       "It shows only your match. Keep it to yourself: anyone with the link can open it."));
   }
 
@@ -5004,10 +5011,10 @@
       var msg = rawGroupName
         ? (TF("messages.per_person_with_group", { group: groupName, budget: bandDisplay(bandShown), url: link, name: t.giver }) ||
           ("🎅 You're in! " + groupName + " Secret Santa is on, budget " + bandShown +
-            ". Here's your private link: " + link + "\nTap it to reveal who you got, and add what you're into so your Santa gets gift ideas for you. It shows only your match. Keep it to yourself: anyone with the link can open it."))
+            ". Here's your private link: " + link + "\nTap it to reveal who you got, and add what you're into so your Santa gets gift ideas for you. It takes seconds, and no account or email is needed. It shows only your match. Keep it to yourself: anyone with the link can open it."))
         : (TF("messages.per_person_no_group", { budget: bandDisplay(bandShown), url: link, name: t.giver }) ||
           ("🎅 You're in! Secret Santa is on, budget " + bandShown +
-            ". Here's your private link: " + link + "\nTap it to reveal who you got, and add what you're into so your Santa gets gift ideas for you. It shows only your match. Keep it to yourself: anyone with the link can open it."));
+            ". Here's your private link: " + link + "\nTap it to reveal who you got, and add what you're into so your Santa gets gift ideas for you. It takes seconds, and no account or email is needed. It shows only your match. Keep it to yourself: anyone with the link can open it."));
       guardKitMsgs[t.giver] = msg;
       // SPEC-SS-OWNCARD-01 / SPEC-SS-ONEMSG-01: same action builder
       // as the saved-draw kit — own card See my match / Copy my
@@ -6428,7 +6435,7 @@
           var names = joinNames(waiting.map(function (p) { return p.n; }));
           var gtext = TF("messages.group_reminder", { names: names }) ||
             ("Hi everyone 🎅 A quick Secret Santa reminder: " + names + " still haven't opened their private links. " +
-              "I sent each of you your own link in a private message from me: check your messages and tap it to see who you drew. " +
+              "I sent each of you your own link in a private message from me: check your messages and tap it to see who you drew. It takes seconds to open, and no account or email is needed. " +
               "Can't find yours? Tell me and I'll resend it.");
           try {
             if (typeof fleetTrack === "function") {
