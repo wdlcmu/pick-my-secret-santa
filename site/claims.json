@@ -70,9 +70,11 @@
     "census": {
       "site/index.html": {},
       "site/draw-names-online.html": {
-        "in secret(?! Santa)": 5
+        "in secret(?! Santa)": 6
       },
-      "site/secret-santa-generator.html": {},
+      "site/secret-santa-generator.html": {
+        "in secret(?! Santa)": 1
+      },
       "site/amigo-secreto.html": {},
       "site/amigo-secreto-online.html": {
         "em segredo": 2
