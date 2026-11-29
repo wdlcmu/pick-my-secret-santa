@@ -276,7 +276,7 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
   const idxSrc = fs.readFileSync(new URL("../site/index.html", import.meta.url), "utf8");
   check("index loads the PT pack at rk67", idxSrc.includes("i18n-pt.js?v=rk67"));
   check("index loads the ES pack at rk65", idxSrc.includes("i18n-es.js?v=rk65"));
-  check("index loads app.js at rk50", idxSrc.includes("app.js?v=rk50"));
+  check("index loads app.js at rk51", idxSrc.includes("app.js?v=rk51"));
   check("index links the PT page from the homepage", idxSrc.includes('href="/amigo-secreto-online"'));
   check("index declares the pt hreflang", idxSrc.includes('hreflang="pt" href="https://pickmysecretsanta.com/amigo-secreto-online"'));
   const ptPage = fs.readFileSync(new URL("../site/amigo-secreto-online.html", import.meta.url), "utf8");

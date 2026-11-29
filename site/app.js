@@ -1,5 +1,6 @@
 /* Pick My Secret Santa — page flow. All state lives in this page.
-   Names, the draw, and the links never leave the browser. */
+   The draw is picked in this browser. To make the private links work,
+   the names and matches are stored on our server, in a form we can read. */
 (function () {
   "use strict";
   var CORE = window.SS_CORE;
@@ -1827,8 +1828,7 @@
   }
 
   /* Bulk add: paste a list or pick a file. All parsing happens
-     in this page. Names and interests never leave the browser.
-     One person per line. An interest can follow a comma (or a
+     in this page. One person per line. An interest can follow a comma (or a
      tab, the way a spreadsheet pastes). */
   function interestValue(raw) {
     // The INTERESTS value for a typed word, or null when the word
