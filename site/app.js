@@ -701,6 +701,191 @@
       paint();
       block.hidden = false;
     })();
+    // Ask-your-match questions (SPEC-SS-ASKQ-01, Nov 29,
+    // 2026): on their own private link only — the same gate as
+    // interests and wrapped. The giver asks (quick chips or
+    // free text, at most 5 per link); the questions wait on
+    // the match's own link page until their next visit — there
+    // are no emails or notifications, the same discovery model
+    // as interests. The match answers in text, and the giver
+    // reads the answers here. Copy is claims-exact: the match
+    // knows the question comes from the person buying for
+    // them; they just do not see a name.
+    (function () {
+      var block = el("questionBlock");
+      if (!block) return;
+      if (!(revealLinkSource === "short-link" && revealShortCode &&
+          /^[A-Za-z0-9]{8}$/.test(revealShortCode))) return;
+      var qo = (extra && Array.isArray(extra.qo)) ? extra.qo.slice() : [];
+      var qi = (extra && Array.isArray(extra.qi)) ? extra.qi.slice() : [];
+      var chipsBox = el("questionChips");
+      var text = el("questionText");
+      var askBtn = el("questionAskBtn");
+      var limit = el("questionLimit");
+      var note = el("questionNote");
+      var outBox = el("outgoingQuestions");
+      var chipBtns = [];
+      var CHIPS = [
+        ["reveal.askq_chip_size", "What size are you?"],
+        ["reveal.askq_chip_allergies", "Any allergies?"],
+        ["reveal.askq_chip_colour", "Favourite colour?"],
+        ["reveal.askq_chip_sweet", "Sweet or savoury?"]
+      ];
+      function paintOutgoing() {
+        if (outBox) {
+          outBox.innerHTML = "";
+          qo.forEach(function (q) {
+            var item = document.createElement("div");
+            item.className = "qitem";
+            var qp = document.createElement("p");
+            qp.className = "qtext";
+            qp.textContent = q.q;
+            item.appendChild(qp);
+            if (q.a) {
+              var lab = document.createElement("p");
+              lab.className = "qlabel";
+              lab.textContent = T("reveal.askq_answer_label") || "Their answer";
+              item.appendChild(lab);
+              var ap = document.createElement("p");
+              ap.style.margin = "0";
+              ap.textContent = q.a;
+              item.appendChild(ap);
+            } else {
+              var wp = document.createElement("p");
+              wp.className = "hint";
+              wp.textContent = T("reveal.askq_waiting") || "No answer yet. They'll see it next time they open their link.";
+              item.appendChild(wp);
+            }
+            outBox.appendChild(item);
+          });
+        }
+        var atCap = qo.length >= 5;
+        if (limit) {
+          limit.textContent = T("reveal.askq_limit") || "That's 5 questions — the most one link can ask.";
+          limit.hidden = !atCap;
+        }
+        chipBtns.forEach(function (cb) { cb.disabled = atCap; });
+        if (text) text.disabled = atCap;
+        if (askBtn) askBtn.disabled = atCap;
+      }
+      function ask(qtext) {
+        qtext = (qtext || "").trim();
+        if (!qtext || qo.length >= 5) return;
+        fetch(LINKS_API + "/" + encodeURIComponent(revealShortCode) + "/questions", {
+          method: "POST", headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({ q: qtext })
+        }).then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          if (!data || !Array.isArray(data.questions)) throw new Error("bad");
+          qo = data.questions;
+          if (text) text.value = "";
+          if (note) note.hidden = true;
+          paintOutgoing();
+          try {
+            if (typeof fleetTrack === "function") {
+              fleetTrack("recipient_question_asked", mergeProps({ tool: "secret-santa",
+                count: qo.length }, drawIdProps()));
+            }
+          } catch (e) {}
+        }).catch(function () {
+          if (note) {
+            note.textContent = T("reveal.askq_failed") || "Could not send that just now. Try again in a moment.";
+            note.hidden = false;
+          }
+        });
+      }
+      CHIPS.forEach(function (pair) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip";
+        btn.textContent = T(pair[0]) || pair[1];
+        btn.addEventListener("click", function () { ask(btn.textContent); });
+        chipBtns.push(btn);
+        if (chipsBox) chipsBox.appendChild(btn);
+      });
+      if (askBtn) askBtn.addEventListener("click", function () { ask(text ? text.value : ""); });
+      function paintIncoming() {
+        var wrap = el("incomingWrap");
+        var box = el("incomingQuestions");
+        if (!wrap || !box) return;
+        if (!qi.length) { wrap.hidden = true; return; }
+        box.innerHTML = "";
+        qi.forEach(function (q) {
+          var item = document.createElement("div");
+          item.className = "qitem";
+          var from = document.createElement("p");
+          from.className = "qfrom";
+          from.textContent = T("reveal.askq_from_santa") || "Your Santa asks";
+          item.appendChild(from);
+          var qp = document.createElement("p");
+          qp.className = "qtext";
+          qp.textContent = q.q;
+          item.appendChild(qp);
+          var ta = document.createElement("textarea");
+          ta.rows = 2;
+          ta.maxLength = 600;
+          ta.placeholder = T("reveal.askq_answer_placeholder") || "Type your answer";
+          ta.value = q.a || "";
+          item.appendChild(ta);
+          var row = document.createElement("div");
+          row.className = "btnrow";
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "secondary";
+          btn.textContent = T("reveal.askq_answer_btn") || "Save answer";
+          btn.addEventListener("click", function () {
+            var val = ta.value.trim();
+            btn.disabled = true;
+            fetch(LINKS_API + "/" + encodeURIComponent(revealShortCode) + "/answers", {
+              method: "POST", headers: { "Content-Type": "text/plain" },
+              body: JSON.stringify({ id: q.id, a: val })
+            }).then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (data) {
+              if (!data || !Array.isArray(data.questions)) throw new Error("bad");
+              qi = data.questions;
+              paintIncoming();
+              var an = el("answerNote");
+              if (an) {
+                an.textContent = T("reveal.askq_answer_saved") || "Saved. Your Santa will see it on their link.";
+                an.hidden = false;
+              }
+              try {
+                if (typeof fleetTrack === "function") {
+                  fleetTrack("recipient_question_answered", mergeProps({ tool: "secret-santa",
+                    answered: val ? 1 : 0 }, drawIdProps()));
+                }
+              } catch (e) {}
+            }).catch(function () {
+              btn.disabled = false;
+              var an = el("answerNote");
+              if (an) {
+                an.textContent = T("reveal.askq_answer_failed") || "Could not save that answer just now. Try again in a moment.";
+                an.hidden = false;
+              }
+            });
+          });
+          row.appendChild(btn);
+          item.appendChild(row);
+          box.appendChild(item);
+        });
+        wrap.hidden = false;
+      }
+      var head = el("questionHead");
+      if (head) head.textContent = T("reveal.askq_heading") || "Ask your match a question";
+      var line = el("questionLine");
+      if (line) line.textContent = T("reveal.askq_line") || "Your match sees the question, not your name. They can answer next time they open their own link.";
+      var freeLabel = el("questionFreeLabel");
+      if (freeLabel) freeLabel.textContent = T("reveal.askq_free_label") || "Or write your own question";
+      if (text) text.placeholder = T("reveal.askq_placeholder") || "Type your question";
+      if (askBtn) askBtn.textContent = T("reveal.askq_btn") || "Ask";
+      var ihead = el("incomingQuestionHead");
+      if (ihead) ihead.textContent = T("reveal.askq_incoming_heading") || "Questions for you";
+      var iline = el("incomingQuestionLine");
+      if (iline) iline.textContent = T("reveal.askq_incoming_line") || "From the person buying for you. Answer if you like — they will see your answer on their own link.";
+      paintOutgoing();
+      paintIncoming();
+      block.hidden = false;
+    })();
     // All-ideas rows (breadth build, Oct 30, 2026; full rows
     // Nov 28, 2026): every pick beyond the featured card, inside
     // the card that only opens after Peek — the cover screen
@@ -5700,7 +5885,12 @@
           // SPEC-SS-WRAPPED-01: the viewer's own wrapped mark
           // rides the same object — the reveal's wrapped
           // toggle reads it from here, nowhere else.
-          ow: data.ow === true };
+          ow: data.ow === true,
+          // SPEC-SS-ASKQ-01: the viewer's question threads —
+          // qo is what they asked their match (with answers),
+          // qi is what their Santa asked them.
+          qo: Array.isArray(data.qo) ? data.qo : [],
+          qi: Array.isArray(data.qi) ? data.qi : [] };
         function go(skip) {
           extra.skipCeremony = !!skip;
           initReveal(data.p, trk, extra);

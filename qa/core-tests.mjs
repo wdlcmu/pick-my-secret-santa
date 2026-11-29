@@ -274,9 +274,9 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
   check("app.js stamps groupBody.lang from the record", appSrc.includes("groupBody.lang = rec.lang"));
   check("app.js resolves pt as a language", appSrc.includes('l === "es" || l === "pt"'));
   const idxSrc = fs.readFileSync(new URL("../site/index.html", import.meta.url), "utf8");
-  check("index loads the PT pack at rk69", idxSrc.includes("i18n-pt.js?v=rk69"));
-  check("index loads the ES pack at rk67", idxSrc.includes("i18n-es.js?v=rk67"));
-  check("index loads app.js at rk54", idxSrc.includes("app.js?v=rk54"));
+  check("index loads the PT pack at rk69", idxSrc.includes("i18n-pt.js?v=rk70"));
+  check("index loads the ES pack at rk67", idxSrc.includes("i18n-es.js?v=rk68"));
+  check("index loads app.js at rk54", idxSrc.includes("app.js?v=rk55"));
   check("index links the PT page from the homepage", idxSrc.includes('href="/amigo-secreto-online"'));
   check("index declares the pt hreflang", idxSrc.includes('hreflang="pt" href="https://pickmysecretsanta.com/amigo-secreto-online"'));
   const ptPage = fs.readFileSync(new URL("../site/amigo-secreto-online.html", import.meta.url), "utf8");
@@ -985,7 +985,7 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
   check("interests: index loads core.js at v2118", idxSrc3.includes("core.js?v=2118"));
   const helperSrc2 = fs.readFileSync(new URL("../site/helper.js", import.meta.url), "utf8");
   check("interests: helper PACK_PIN matches the bumped packs",
-    helperSrc2.includes('PACK_PIN = { es: "rk57", pt: "rk58" }'));
+    helperSrc2.includes('PACK_PIN = { es: "rk58", pt: "rk59" }'));
   const esSrc = fs.readFileSync(new URL("../site/i18n-es.js", import.meta.url), "utf8");
   const ptSrc = fs.readFileSync(new URL("../site/i18n-pt.js", import.meta.url), "utf8");
   for (const [nm, src] of [["ES", esSrc], ["PT", ptSrc]]) {
@@ -1735,8 +1735,8 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
   check("managefind: the entry line gets the manage text-button tap treatment",
     idxM.includes("#manageView .peekentry{") && idxM.includes("min-height:44px"));
   const hlpM = fs.readFileSync(new URL("../site/helper.js", import.meta.url), "utf8");
-  check("managefind: helper pack pins follow the packs (es rk57, pt rk58)",
-    hlpM.includes('PACK_PIN = { es: "rk57", pt: "rk58" }'));
+  check("managefind: helper pack pins follow the packs (es rk58, pt rk59)",
+    hlpM.includes('PACK_PIN = { es: "rk58", pt: "rk59" }'));
 }
 
 // 25. Delight pass (Nov 23, 2026, Billy: "Agree fix all" plus
@@ -2657,6 +2657,50 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
     privSrc36.includes("marcar seu presente como embrulhado"));
   check("36: the wrapped chip has its own style",
     idxSrc36.includes(".pchip.wrapped{"));
+}
+
+// 37. Ask-your-match questions (SPEC-SS-ASKQ-01, Nov 29,
+//     2026): the giver asks their match from their own reveal
+//     page; the match answers on theirs. Wiring checks (the
+//     worker round-trip is covered by the lane's worker tests;
+//     the rendered walk by the lane's funnel walk).
+{
+  const appSrc37 = fs.readFileSync(new URL("../site/app.js", import.meta.url), "utf8");
+  const idxSrc37 = fs.readFileSync(new URL("../site/index.html", import.meta.url), "utf8");
+  const esSrc37 = fs.readFileSync(new URL("../site/i18n-es.js", import.meta.url), "utf8");
+  const ptSrc37 = fs.readFileSync(new URL("../site/i18n-pt.js", import.meta.url), "utf8");
+  const privSrc37 = fs.readFileSync(new URL("../site/privacy.html", import.meta.url), "utf8");
+  const claims37 = fs.readFileSync(new URL("../site/claims.json", import.meta.url), "utf8");
+  check("37: reveal carries the question block in the card",
+    idxSrc37.includes('id="questionBlock"') && idxSrc37.includes('id="questionChips"') &&
+    idxSrc37.includes('id="questionText"') && idxSrc37.includes('id="questionAskBtn"') &&
+    idxSrc37.includes('id="incomingQuestions"'));
+  check("37: app.js writes through the own-code questions and answers endpoints",
+    appSrc37.includes("/questions") && appSrc37.includes("/answers") &&
+    appSrc37.includes("recipient_question_asked") && appSrc37.includes("recipient_question_answered"));
+  check("37: reveal reads qo and qi from the link response",
+    appSrc37.includes("qo: Array.isArray(data.qo)") && appSrc37.includes("qi: Array.isArray(data.qi)"));
+  check("37: the four quick questions are the proven set",
+    appSrc37.includes("What size are you?") && appSrc37.includes("Any allergies?") &&
+    appSrc37.includes("Favourite colour?") && appSrc37.includes("Sweet or savoury?"));
+  check("37: honesty line says the match sees the question, not the name",
+    appSrc37.includes("Your match sees the question, not your name"));
+  check("37: receiving side names the asker as your Santa",
+    appSrc37.includes("Your Santa asks"));
+  check("37: ES pack carries the askq strings",
+    esSrc37.includes('"reveal.askq_heading"') && esSrc37.includes('"reveal.askq_chip_size"') &&
+    esSrc37.includes('"reveal.askq_answer_btn"'));
+  check("37: PT pack carries the askq strings",
+    ptSrc37.includes('"reveal.askq_heading"') && ptSrc37.includes('"reveal.askq_chip_size"') &&
+    ptSrc37.includes('"reveal.askq_answer_btn"'));
+  check("37: privacy discloses question and answer storage in all three languages",
+    privSrc37.includes("ask the person you drew a question") &&
+    privSrc37.includes("haces una pregunta a la persona que te tocó") &&
+    privSrc37.includes("fizer uma pergunta à pessoa que tirou"));
+  check("37: claims registry carries the ask_your_match fact",
+    claims37.includes('"ask_your_match"'));
+  check("37: question items have their own style",
+    idxSrc37.includes(".qitem{"));
 }
 
 console.log(`\ncore tests: ${pass} passed, ${fail} failed`);
