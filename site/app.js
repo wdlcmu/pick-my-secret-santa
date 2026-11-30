@@ -3819,11 +3819,11 @@
       var row = make("div", "row");
       var msg = rec.customGroup
         ? (TF("messages.per_person_with_group", { group: rec.group, budget: bandDisplay(rec.bf || rec.budget), url: url, name: link.for }) ||
-          ("🎅 You're in! " + rec.group + " Secret Santa is on, budget " + (rec.bf || rec.budget) +
-            ". Here's your private link: " + url + "\nTap it to reveal who you got, and add what you're into so your Santa gets gift ideas for you. It takes seconds, and no account or email is needed. It shows only your match. Keep it to yourself: anyone with the link can open it."))
+          ("Hi " + link.for + "! 🎅 You're in — " + rec.group + " Secret Santa is on, budget " + (rec.bf || rec.budget) +
+            ".\nHere's your private link: " + url + "\nTap it to reveal who you got, and add what you're into so your Santa gets gift ideas for you. It takes seconds — no account or email needed. It shows only your match. Keep it to yourself: anyone with the link can open it."))
         : (TF("messages.per_person_no_group", { budget: bandDisplay(rec.bf || rec.budget), url: url, name: link.for }) ||
-          ("🎅 You're in! Secret Santa is on, budget " + (rec.bf || rec.budget) +
-            ". Here's your private link: " + url + "\nTap it to reveal who you got, and add what you're into so your Santa gets gift ideas for you. It takes seconds, and no account or email is needed. It shows only your match. Keep it to yourself: anyone with the link can open it."));
+          ("Hi " + link.for + "! 🎅 You're in — Secret Santa is on, budget " + (rec.bf || rec.budget) +
+            ".\nHere's your private link: " + url + "\nTap it to reveal who you got, and add what you're into so your Santa gets gift ideas for you. It takes seconds — no account or email needed. It shows only your match. Keep it to yourself: anyone with the link can open it."));
       // SPEC-SS-OWNCARD-01 / SPEC-SS-ONEMSG-01: one action builder
       // for every card — own card gets See my match / Copy my link,
       // everyone else gets the single full-message button.
@@ -5291,11 +5291,11 @@
       var row = make("div", "row");
       var msg = rawGroupName
         ? (TF("messages.per_person_with_group", { group: groupName, budget: bandDisplay(bandShown), url: link, name: t.giver }) ||
-          ("🎅 You're in! " + groupName + " Secret Santa is on, budget " + bandShown +
-            ". Here's your private link: " + link + "\nTap it to reveal who you got, and add what you're into so your Santa gets gift ideas for you. It takes seconds, and no account or email is needed. It shows only your match. Keep it to yourself: anyone with the link can open it."))
+          ("Hi " + t.giver + "! 🎅 You're in — " + groupName + " Secret Santa is on, budget " + bandShown +
+            ".\nHere's your private link: " + link + "\nTap it to reveal who you got, and add what you're into so your Santa gets gift ideas for you. It takes seconds — no account or email needed. It shows only your match. Keep it to yourself: anyone with the link can open it."))
         : (TF("messages.per_person_no_group", { budget: bandDisplay(bandShown), url: link, name: t.giver }) ||
-          ("🎅 You're in! Secret Santa is on, budget " + bandShown +
-            ". Here's your private link: " + link + "\nTap it to reveal who you got, and add what you're into so your Santa gets gift ideas for you. It takes seconds, and no account or email is needed. It shows only your match. Keep it to yourself: anyone with the link can open it."));
+          ("Hi " + t.giver + "! 🎅 You're in — Secret Santa is on, budget " + bandShown +
+            ".\nHere's your private link: " + link + "\nTap it to reveal who you got, and add what you're into so your Santa gets gift ideas for you. It takes seconds — no account or email needed. It shows only your match. Keep it to yourself: anyone with the link can open it."));
       guardKitMsgs[t.giver] = msg;
       // SPEC-SS-OWNCARD-01 / SPEC-SS-ONEMSG-01: same action builder
       // as the saved-draw kit — own card See my match / Copy my

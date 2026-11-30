@@ -274,9 +274,9 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
   check("app.js stamps groupBody.lang from the record", appSrc.includes("groupBody.lang = rec.lang"));
   check("app.js resolves pt as a language", appSrc.includes('l === "es" || l === "pt"'));
   const idxSrc = fs.readFileSync(new URL("../site/index.html", import.meta.url), "utf8");
-  check("index loads the PT pack at rk72", idxSrc.includes("i18n-pt.js?v=rk72"));
-  check("index loads the ES pack at rk70", idxSrc.includes("i18n-es.js?v=rk70"));
-  check("index loads app.js at rk56", idxSrc.includes("app.js?v=rk56"));
+  check("index loads the PT pack at rk73", idxSrc.includes("i18n-pt.js?v=rk73"));
+  check("index loads the ES pack at rk71", idxSrc.includes("i18n-es.js?v=rk71"));
+  check("index loads app.js at rk57", idxSrc.includes("app.js?v=rk57"));
   check("index links the PT page from the homepage", idxSrc.includes('href="/amigo-secreto-online"'));
   check("index declares the pt hreflang", idxSrc.includes('hreflang="pt" href="https://pickmysecretsanta.com/amigo-secreto-online"'));
   const ptPage = fs.readFileSync(new URL("../site/amigo-secreto-online.html", import.meta.url), "utf8");
@@ -326,11 +326,11 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
     "secret-santa-for-remote-teams.html", "secret-santa-generator-for-classroom.html", "secret-santa-generator-no-sign-up.html",
     "secret-santa-generator-with-exclusions.html", "secret-santa-generator-without-email.html", "secret-santa-generator.html",
     "secret-santa-name-picker.html", "secret-snowflake-generator.html", "virtual-secret-santa.html"];
-  check("all 16 variant draw surfaces load variant-draw.js (versioned ?v=tm6 since the finality warning, SPEC-SS-FINALITY-01)",
-    variantPages.every(f => fs.readFileSync(new URL("../site/" + f, import.meta.url), "utf8").includes('src="/variant-draw.js?v=tm6"')));
+  check("all 16 variant draw surfaces load variant-draw.js (versioned ?v=tm7 since the finality warning, SPEC-SS-FINALITY-01)",
+    variantPages.every(f => fs.readFileSync(new URL("../site/" + f, import.meta.url), "utf8").includes('src="/variant-draw.js?v=tm7"')));
   const idxSrc2 = fs.readFileSync(new URL("../site/index.html", import.meta.url), "utf8");
   check("homepage draw surface mounts the shared variant draw (SPEC-SS-CONVERGE-01)",
-    idxSrc2.includes('data-vdraw data-lang="en"') && idxSrc2.includes('src="/variant-draw.js?v=tm6"') &&
+    idxSrc2.includes('data-vdraw data-lang="en"') && idxSrc2.includes('src="/variant-draw.js?v=tm7"') &&
     idxSrc2.includes('href="/variant-draw.css?v=tm5"'));
   // Ask strings: keys exist in both packs with identical key sets.
   const askKeys = ["ask_words.recipient_helper", "ask_words.recipient_privacy",
@@ -1034,7 +1034,7 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
   check("simfix 1 (as rewritten by SPEC-SS-INVITE-01): named-group per-person text names the group in app.js (both builders)",
     (appSrcF.match(/Secret Santa is on, budget/g) || []).length >= 2);
   check("simfix 1 (as rewritten by SPEC-SS-INVITE-01): variant personMsg names the group in EN, ES and PT",
-    vdSrc.includes("You're in! \" + g + \" Secret Santa is on, budget") &&
+    vdSrc.includes("You're in — \" + g + \" Secret Santa is on, budget") &&
     vdSrc.includes("amigo secreto de \" + g + \" ya está en marcha") &&
     vdSrc.includes("amigo secreto de \" + g + \" já está valendo"));
   check("simfix 1 (as rewritten by SPEC-SS-INVITE-01): packs name the group in the invite and the announcement",
@@ -2222,17 +2222,18 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
   const vdI = fs.readFileSync(new URL("../site/variant-draw.js", import.meta.url), "utf8");
   const raw = (src, key) => (src.match(new RegExp('"' + key.replace(/\./g, "\\.") + '": "([^"]*)"')) || [])[1] || "";
 
-  check("30 invite: app.js both builders carry the new invite fallback, named and unnamed",
+  check("30 invite: app.js both builders carry the personal-greeting invite fallback, named and unnamed",
     (appI.match(/Tap it to reveal who you got/g) || []).length === 4 &&
-    (appI.match(/🎅 You're in! Secret Santa is on, budget/g) || []).length === 2 &&
+    (appI.match(/! 🎅 You're in — Secret Santa is on, budget/g) || []).length === 2 &&
+    (appI.match(/! 🎅 You're in — /g) || []).length === 4 &&
     (appI.match(/TF\("messages\.per_person_with_group"/g) || []).length === 2 &&
     (appI.match(/TF\("messages\.per_person_no_group"/g) || []).length === 2);
-  check("30 invite: packs open with Santa, carry group/budget/link and the line break, and drop the {name} slot",
+  check("30 invite: packs open with the personal greeting, carry name/group/budget/link and the line breaks",
     ["messages.per_person_with_group", "messages.per_person_no_group"].every((k) => {
       const a = raw(esI, k), b = raw(ptI, k);
-      return a.startsWith("🎅") && b.startsWith("🎅") &&
-        a.includes("{budget}") && a.includes("{url}") && a.includes("{url}\\n") && !a.includes("{name}") &&
-        b.includes("{budget}") && b.includes("{url}") && b.includes("{url}\\n") && !b.includes("{name}");
+      return a.startsWith("Hola {name}!") && b.startsWith("Oi {name}!") &&
+        a.includes("{budget}") && a.includes("{url}") && a.includes("{url}\\n") && a.includes("{name}") &&
+        b.includes("{budget}") && b.includes("{url}") && b.includes("{url}\\n") && b.includes("{name}");
     }) && raw(esI, "messages.per_person_with_group").includes("{group}") &&
       raw(ptI, "messages.per_person_with_group").includes("{group}"));
   check("30 invite: honesty pair present in the packs (ES and PT)",
@@ -2240,11 +2241,15 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
     raw(esI, "messages.per_person_with_group").includes("quien tenga el enlace puede abrirlo") &&
     raw(ptI, "messages.per_person_with_group").includes("Ele mostra só a sua combinação") &&
     raw(ptI, "messages.per_person_with_group").includes("quem tiver o link pode abrir"));
-  check("30 invite: variant personMsg carries the new text in EN, ES and PT",
-    vdI.includes("🎅 You're in! \" + g + \" Secret Santa is on, budget") &&
+  check("30 invite: variant personMsg carries the personal-greeting text in EN, ES and PT",
+    vdI.includes("🎅 You're in — \" + g + \" Secret Santa is on, budget") &&
+    (vdI.match(/" \+ name \+ "! 🎅/g) || []).length === 6 &&
     vdI.includes("Tap it to reveal who you got") &&
     vdI.includes("Tócalo para descubrir a quién te tocó") &&
     vdI.includes("Toque para descobrir quem você tirou"));
+  check("30 invite: no share path passes the SEO page title (document.title) as the share title",
+    !vdI.includes("title: document.title") && vdI.includes("title: SHARE_TITLE") &&
+    !appI.includes("title: document.title"));
   check("30 announcement: link-free, names the group, tells the group to watch for their private link (all builders/languages)",
     appI.includes("Watch your messages: I'll send each of you your own private link") &&
     vdI.includes("Watch your messages: I'll send each of you your own private link") &&

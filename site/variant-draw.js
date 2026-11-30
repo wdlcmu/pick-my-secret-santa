@@ -64,6 +64,12 @@
     ["cozy", "Cozy things"], ["books", "Books"], ["science", "Science"],
     ["music", "Music"], ["gardening", "Gardening"]
   ];
+  /* Share-sheet title (Nov 30, 2026): the packs' short brand —
+     the same values the main app's messages.share_sheet_title
+     carries. NEVER document.title: that is the page's SEO title,
+     and share targets prepend it to the message, so recipients
+     were receiving the SEO title as the invite's first line. */
+  var SHARE_TITLE = (PT || ES) ? "Amigo secreto" : "Pick My Secret Santa";
   var S = PT ? {
     heading: "Faça o sorteio aqui",
     sub: "Escreva os nomes, sorteie e envie a cada pessoa o link privado dela.",
@@ -131,7 +137,7 @@
     groupShare: "Compartilhar o anúncio para o grupo",
     groupConfirmCopied: "Mensagem do grupo copiada.",
     groupConfirmShared: "Mensagem do grupo compartilhada.",
-    personMsg: function (g, b, url, name) { return g ? "🎅 Você entrou! O amigo secreto de " + g + " já está valendo, valor " + b + ". Aqui está seu link privado: " + url + "\nToque para descobrir quem você tirou e adicione do que você gosta, para o seu amigo secreto ter ideias de presente para você. Leva só alguns segundos e não precisa de conta nem e-mail. Ele mostra só a sua combinação. Guarde só para você: quem tiver o link pode abrir." : "🎅 Você entrou! O amigo secreto já está valendo, valor " + b + ". Aqui está seu link privado: " + url + "\nToque para descobrir quem você tirou e adicione do que você gosta, para o seu amigo secreto ter ideias de presente para você. Leva só alguns segundos e não precisa de conta nem e-mail. Ele mostra só a sua combinação. Guarde só para você: quem tiver o link pode abrir."; },
+    personMsg: function (g, b, url, name) { return g ? "Oi " + name + "! 🎅 Você entrou! — O amigo secreto de " + g + " já está valendo, valor " + b + ".\nAqui está seu link privado: " + url + "\nToque para descobrir quem você tirou e adicione do que você gosta, para o seu amigo secreto ter ideias de presente para você. Leva só alguns segundos — não precisa de conta nem e-mail. Ele mostra só a sua combinação. Guarde só para você: quem tiver o link pode abrir." : "Oi " + name + "! 🎅 Você entrou! — O amigo secreto já está valendo, valor " + b + ".\nAqui está seu link privado: " + url + "\nToque para descobrir quem você tirou e adicione do que você gosta, para o seu amigo secreto ter ideias de presente para você. Leva só alguns segundos — não precisa de conta nem e-mail. Ele mostra só a sua combinação. Guarde só para você: quem tiver o link pode abrir."; },
     groupMsg: "Copiar o anúncio para o grupo",
     manageLabel: "Seu link de organizador: salve para ver quem já abriu o dele e reenviar links",
     manageCopy: "Copiar link de organizador",
@@ -238,7 +244,7 @@
     groupShare: "Compartir el anuncio para el grupo",
     groupConfirmCopied: "Mensaje del grupo copiado.",
     groupConfirmShared: "Mensaje del grupo compartido.",
-    personMsg: function (g, b, url, name) { return g ? "🎅 ¡Ya estás dentro! El amigo secreto de " + g + " ya está en marcha, presupuesto " + b + ". Aquí tienes tu enlace privado: " + url + "\nTócalo para descubrir a quién te tocó y agrega lo que te gusta, para que tu amigo secreto tenga ideas de regalo para ti. Toma unos segundos y no necesitas cuenta ni correo. Solo muestra tu asignación. Guárdalo para ti: quien tenga el enlace puede abrirlo." : "🎅 ¡Ya estás dentro! El amigo secreto ya está en marcha, presupuesto " + b + ". Aquí tienes tu enlace privado: " + url + "\nTócalo para descubrir a quién te tocó y agrega lo que te gusta, para que tu amigo secreto tenga ideas de regalo para ti. Toma unos segundos y no necesitas cuenta ni correo. Solo muestra tu asignación. Guárdalo para ti: quien tenga el enlace puede abrirlo."; },
+    personMsg: function (g, b, url, name) { return g ? "Hola " + name + "! 🎅 ¡Ya estás dentro! — El amigo secreto de " + g + " ya está en marcha, presupuesto " + b + ".\nAquí tienes tu enlace privado: " + url + "\nTócalo para descubrir a quién te tocó y agrega lo que te gusta, para que tu amigo secreto tenga ideas de regalo para ti. Toma unos segundos — no necesitas cuenta ni correo. Solo muestra tu asignación. Guárdalo para ti: quien tenga el enlace puede abrirlo." : "Hola " + name + "! 🎅 ¡Ya estás dentro! — El amigo secreto ya está en marcha, presupuesto " + b + ".\nAquí tienes tu enlace privado: " + url + "\nTócalo para descubrir a quién te tocó y agrega lo que te gusta, para que tu amigo secreto tenga ideas de regalo para ti. Toma unos segundos — no necesitas cuenta ni correo. Solo muestra tu asignación. Guárdalo para ti: quien tenga el enlace puede abrirlo."; },
     groupMsg: "Copiar el anuncio para el grupo",
     manageLabel: "Tu enlace de organizador: guárdalo para ver quién abrió el suyo y reenviar enlaces",
     manageCopy: "Copiar enlace de organizador",
@@ -345,7 +351,7 @@
     groupShare: "Share the group announcement",
     groupConfirmCopied: "Copied the group message.",
     groupConfirmShared: "Shared the group message.",
-    personMsg: function (g, b, url, name) { return g ? "🎅 You're in! " + g + " Secret Santa is on, budget " + b + ". Here's your private link: " + url + "\nTap it to reveal who you got, and add what you're into so your Santa gets gift ideas for you. It takes seconds, and no account or email is needed. It shows only your match. Keep it to yourself: anyone with the link can open it." : "🎅 You're in! Secret Santa is on, budget " + b + ". Here's your private link: " + url + "\nTap it to reveal who you got, and add what you're into so your Santa gets gift ideas for you. It takes seconds, and no account or email is needed. It shows only your match. Keep it to yourself: anyone with the link can open it."; },
+    personMsg: function (g, b, url, name) { return g ? "Hi " + name + "! 🎅 You're in — " + g + " Secret Santa is on, budget " + b + ".\nHere's your private link: " + url + "\nTap it to reveal who you got, and add what you're into so your Santa gets gift ideas for you. It takes seconds — no account or email needed. It shows only your match. Keep it to yourself: anyone with the link can open it." : "Hi " + name + "! 🎅 You're in — Secret Santa is on, budget " + b + ".\nHere's your private link: " + url + "\nTap it to reveal who you got, and add what you're into so your Santa gets gift ideas for you. It takes seconds — no account or email needed. It shows only your match. Keep it to yourself: anyone with the link can open it."; },
     groupMsg: "Copy the group announcement",
     manageLabel: "Your organizer link — bookmark it to watch who has opened theirs and to resend links",
     manageCopy: "Copy organizer link",
@@ -1713,7 +1719,7 @@
       var sh = el("button", "vd-sharebtn vd-guard-share", S.shareMsgFor(first.for));
       sh.type = "button";
       sh.addEventListener("click", function () {
-        navigator.share({ title: document.title, text: msg })
+        navigator.share({ title: SHARE_TITLE, text: msg })
           .then(function () {
             trackShareVia("native");
             markHanded(rec, first.for);
@@ -1922,7 +1928,7 @@
         sh1.addEventListener("click", function () {
           // Success-only: kind=native fires on resolve, never on cancel.
           // The named confirmation rides the same resolve-only path.
-          navigator.share({ title: document.title, text: msg })
+          navigator.share({ title: SHARE_TITLE, text: msg })
             .then(function () { trackShareVia("native"); markHanded(rec, link.for); flashLabel(sh1, S.confirmSharedMsg(link.for)); })
             .catch(function () {});
         });
@@ -1972,7 +1978,7 @@
       var gBtn = el("button", "vd-msg", S.groupShare);
       gBtn.type = "button";
       gBtn.addEventListener("click", function () {
-        navigator.share({ title: document.title, text: groupText })
+        navigator.share({ title: SHARE_TITLE, text: groupText })
           .then(function () { trackShareVia("native"); flashLabel(gBtn, S.groupConfirmShared); })
           .catch(function () {});
       });
