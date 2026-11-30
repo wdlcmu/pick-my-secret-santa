@@ -121,6 +121,9 @@
     savedTitle: "Seu sorteio está salvo neste aparelho",
     savedKeep: "Continuar enviando os links",
     savedHide: "Ocultar",
+    finalityBody: "Você já repartiu links para este grupo. Um sorteio novo dá a cada pessoa uma nova dupla, e os links anteriores continuam funcionando.",
+    finalityKeep: "Continuar enviando os links do primeiro sorteio",
+    finalityAgain: "Sortear novamente mesmo assim",
     shareToolPre: "Conhece outro grupo que faz amigo secreto? ",
     shareToolLink: "Compartilhe a ferramenta",
     guardLine: "Seu grupo não pode ver suas combinações até você enviar os links.",
@@ -225,6 +228,9 @@
     savedTitle: "Tu sorteo está guardado en este dispositivo",
     savedKeep: "Seguir enviando enlaces",
     savedHide: "Ocultar",
+    finalityBody: "Ya repartiste enlaces para este grupo. Un sorteo nuevo le da a cada persona una pareja nueva, y los enlaces anteriores siguen funcionando.",
+    finalityKeep: "Seguir enviando los enlaces del primer sorteo",
+    finalityAgain: "Sortear de nuevo de todos modos",
     shareToolPre: "¿Conoces otro grupo que haga el amigo secreto? ",
     shareToolLink: "Comparte la herramienta",
     guardLine: "Tu grupo no puede ver a quién le tocó hasta que les envíes sus enlaces.",
@@ -329,6 +335,9 @@
     savedTitle: "Your draw is saved on this device",
     savedKeep: "Keep sending links",
     savedHide: "Hide",
+    finalityBody: "You already handed out links for this group. A new draw gives everyone new matches, and the old links still work.",
+    finalityKeep: "Keep sending the first draw's links",
+    finalityAgain: "Draw again anyway",
     shareToolPre: "Know another group doing Secret Santa? ",
     shareToolLink: "Share the tool",
     guardLine: "Your group can't see their matches until you send their links.",
@@ -2152,6 +2161,105 @@
     ceremonyTimer = setInterval(tick, 110);
   }
 
+  /* SPEC-SS-FINALITY-01 (Nov 29, 2026): the finality warning.
+     Born from the Nov 29 Lima organizer: a complete draw, all 17
+     links handed out, then two silent redraws — the old links
+     still work, so two match sets can circulate for one group
+     and nobody sees a problem. The draws themselves stay exactly
+     as they were (both remain valid; nothing is invalidated);
+     what was missing is the moment where the organizer is TOLD.
+     When a new draw's roster substantially matches the saved
+     draw on this device AND that draw already handed at least
+     one link off — the kit's own handed-off count, where the
+     organizer's own card never counts — the completed-draw tail
+     (finishDraw) holds, and the warning renders in place of the
+     new kit: Keep sending resumes the FIRST draw's kit from its
+     record, marks and short links intact; Draw again anyway
+     runs the tail exactly as an unwarned draw does. A completed
+     draw that never handed a link off never warns — redrawing
+     an unsent draw breaks nothing. Roster match, on trimmed
+     lower-cased names: identical, or a symmetric difference of
+     at most 2 (one name swapped, added or removed, at any group
+     size), or at least 80% of each roster present in the other.
+     Telemetry is counts only — shown / resumed / proceeded,
+     never a name. */
+  var pendingDraw = null;
+  function rosterMatch(newNames, prevNames) {
+    function key(s) { return String(s || "").trim().toLowerCase(); }
+    var counts = Object.create(null);
+    prevNames.forEach(function (n) { var k = key(n); counts[k] = (counts[k] || 0) + 1; });
+    var inter = 0;
+    newNames.forEach(function (n) {
+      var k = key(n);
+      if (counts[k] > 0) { counts[k]--; inter++; }
+    });
+    var symdiff = (newNames.length - inter) + (prevNames.length - inter);
+    if (symdiff <= 2) return true;
+    return inter >= 0.8 * newNames.length && inter >= 0.8 * prevNames.length;
+  }
+  function finalityPrev(people) {
+    var prev = loadSavedDraw();
+    if (!prev || !Array.isArray(prev.names) || prev.names.length < 3) return null;
+    if (handedOthers(prev).length < 1) return null;
+    var names = people.map(function (p) { return p.name; });
+    if (!rosterMatch(names, prev.names)) return null;
+    return prev;
+  }
+  function renderFinalityWarning(prev) {
+    // The restore strip's door is subsumed — the warning below
+    // carries the same resume, one step stronger.
+    if (restoreStripEl) { restoreStripEl.remove(); restoreStripEl = null; }
+    form.hidden = true;
+    setFormChrome(false);
+    share.hidden = false;
+    share.innerHTML = "";
+    var box = el("div", "vd-finality");
+    box.appendChild(el("p", "vd-finality-line", S.finalityBody));
+    var sent = handedOthers(prev);
+    var total = othersTotal(prev);
+    box.appendChild(el("p", "vd-restore-sub", S.sharedOf(sent.length, total)));
+    var ownP = ownNameFor(prev);
+    var left = [];
+    prev.links.forEach(function (l) { if (l.for !== ownP && sent.indexOf(l.for) === -1) left.push(l.for); });
+    if (left.length) box.appendChild(el("p", "vd-restore-sub", S.stillToSend(left.join(", "))));
+    var btns = el("div", "vd-restore-btns");
+    var keep = el("button", "vd-sharebtn vd-finality-keep", S.finalityKeep);
+    keep.type = "button";
+    keep.addEventListener("click", resumeFirstDraw);
+    btns.appendChild(keep);
+    var again = el("button", "vd-restore-hide vd-finality-again", S.finalityAgain);
+    again.type = "button";
+    again.addEventListener("click", proceedPendingDraw);
+    btns.appendChild(again);
+    box.appendChild(btns);
+    share.appendChild(box);
+    track("redraw_warning_shown", { tool: "secret-santa", people_count: prev.names.length });
+    mount.scrollIntoView({ block: "start" });
+  }
+  function resumeFirstDraw() {
+    if (!pendingDraw) return;
+    var prev = pendingDraw.prev;
+    pendingDraw = null;
+    track("redraw_warning_resumed", { tool: "secret-santa", people_count: prev.names.length });
+    // The mint settled when the first draw was made; say so, so
+    // the resumed kit reads "Link ready", never "Preparing" —
+    // the CIRC-02 restore posture, through the same door.
+    prev.mintSettled = true;
+    lastRec = prev;
+    form.hidden = true;
+    setFormChrome(false);
+    share.hidden = false;
+    renderShare(prev);
+    mount.scrollIntoView({ block: "start" });
+  }
+  function proceedPendingDraw() {
+    if (!pendingDraw) return;
+    var p = pendingDraw;
+    pendingDraw = null;
+    track("redraw_warning_proceeded", { tool: "secret-santa", people_count: p.people.length });
+    finishDraw(p.CORE, p.BANK, p.people, p.match, p.apartIdx, p.drawSource, p.isRedraw);
+  }
+
   function doDraw(CORE, BANK) {
     /* SPEC-SS-MEASURE-02 (Nov 23, 2026): the Draw press itself is
        measured, before any validation — failed attempts were
@@ -2194,6 +2302,26 @@
       showErr(people.length <= 4 && apartIdx.length ? S.errDrawSmall : S.errDraw);
       return;
     }
+    /* SPEC-SS-FINALITY-01 (Nov 29, 2026): before the new draw
+       seals, check the saved draw on this device — a same-group
+       redraw after links already went out gets the warning, and
+       the tail holds until the organizer chooses. See the
+       FINALITY block above doDraw. */
+    var prevFinal = finalityPrev(people);
+    if (prevFinal) {
+      pendingDraw = { CORE: CORE, BANK: BANK, people: people, match: match, apartIdx: apartIdx, drawSource: drawSource, isRedraw: isRedraw, prev: prevFinal };
+      renderFinalityWarning(prevFinal);
+      return;
+    }
+    finishDraw(CORE, BANK, people, match, apartIdx, drawSource, isRedraw);
+  }
+
+  /* SPEC-SS-FINALITY-01: the completed-draw tail — everything
+     from the draw id on — as its own function, so the finality
+     warning can hold a finished draw here and run the exact
+     same tail on "Draw again anyway". An unwarned draw runs it
+     immediately; statement order inside is untouched. */
+  function finishDraw(CORE, BANK, people, match, apartIdx, drawSource, isRedraw) {
     currentDrawId = trkHex(CORE, 32);
     var rand = CORE.rng(CORE.randomSeed());
     // Free-text budget (Task M): the typed text (cleaned, capped)

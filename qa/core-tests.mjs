@@ -326,12 +326,12 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
     "secret-santa-for-remote-teams.html", "secret-santa-generator-for-classroom.html", "secret-santa-generator-no-sign-up.html",
     "secret-santa-generator-with-exclusions.html", "secret-santa-generator-without-email.html", "secret-santa-generator.html",
     "secret-santa-name-picker.html", "secret-snowflake-generator.html", "virtual-secret-santa.html"];
-  check("all 16 variant draw surfaces load variant-draw.js (versioned ?v=tm5 since the circulation return-path fix, SPEC-SS-CIRC-02)",
-    variantPages.every(f => fs.readFileSync(new URL("../site/" + f, import.meta.url), "utf8").includes('src="/variant-draw.js?v=tm5"')));
+  check("all 16 variant draw surfaces load variant-draw.js (versioned ?v=tm6 since the finality warning, SPEC-SS-FINALITY-01)",
+    variantPages.every(f => fs.readFileSync(new URL("../site/" + f, import.meta.url), "utf8").includes('src="/variant-draw.js?v=tm6"')));
   const idxSrc2 = fs.readFileSync(new URL("../site/index.html", import.meta.url), "utf8");
   check("homepage draw surface mounts the shared variant draw (SPEC-SS-CONVERGE-01)",
-    idxSrc2.includes('data-vdraw data-lang="en"') && idxSrc2.includes('src="/variant-draw.js?v=tm5"') &&
-    idxSrc2.includes('href="/variant-draw.css?v=tm4"'));
+    idxSrc2.includes('data-vdraw data-lang="en"') && idxSrc2.includes('src="/variant-draw.js?v=tm6"') &&
+    idxSrc2.includes('href="/variant-draw.css?v=tm5"'));
   // Ask strings: keys exist in both packs with identical key sets.
   const askKeys = ["ask_words.recipient_helper", "ask_words.recipient_privacy",
     "ask_words.chip_grill", "ask_words.chip_trails", "ask_words.chip_chair"];
@@ -2608,13 +2608,13 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
   check("35: strip + still styles exist in variant-draw.css",
     vdCss35.includes('.vd-restore{') && vdCss35.includes('.vd-still{') &&
     vdCss35.includes('.vd-restore-hide{'));
-  check("35: all 16 variant surfaces carry the tm4 stylesheet pin too",
+  check("35: all 16 variant surfaces carry the tm5 stylesheet pin too",
     ["amigo-invisible.html", "amigo-secreto-online.html", "amigo-secreto-sin-correo.html",
      "amigo-secreto.html", "draw-names-online.html", "gift-exchange-name-draw.html", "kris-kringle-generator.html",
      "secret-santa-for-remote-teams.html", "secret-santa-generator-for-classroom.html", "secret-santa-generator-no-sign-up.html",
      "secret-santa-generator-with-exclusions.html", "secret-santa-generator-without-email.html", "secret-santa-generator.html",
      "secret-santa-name-picker.html", "secret-snowflake-generator.html", "virtual-secret-santa.html"]
-      .every(f => fs.readFileSync(new URL("../site/" + f, import.meta.url), "utf8").includes('href="/variant-draw.css?v=tm4"')));
+      .every(f => fs.readFileSync(new URL("../site/" + f, import.meta.url), "utf8").includes('href="/variant-draw.css?v=tm5"')));
 }
 
 
@@ -2701,6 +2701,53 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
     claims37.includes('"ask_your_match"'));
   check("37: question items have their own style",
     idxSrc37.includes(".qitem{"));
+}
+
+// 38. Finality warning (SPEC-SS-FINALITY-01, Nov 29, 2026):
+//     a same-group redraw after links already went out warns
+//     BEFORE the new kit, with resume as the primary path.
+//     Wiring checks (the behavior is covered by the lane's
+//     hermetic finality walk).
+{
+  const vd38 = fs.readFileSync(new URL("../site/variant-draw.js", import.meta.url), "utf8");
+  const vdCss38 = fs.readFileSync(new URL("../site/variant-draw.css", import.meta.url), "utf8");
+  check("38: finality strings live in all three variant string tables",
+    (vd38.match(/finalityBody:/g) || []).length === 3 &&
+    (vd38.match(/finalityKeep:/g) || []).length === 3 &&
+    (vd38.match(/finalityAgain:/g) || []).length === 3 &&
+    vd38.includes("You already handed out links for this group. A new draw gives everyone new matches, and the old links still work.") &&
+    vd38.includes("Keep sending the first draw's links") &&
+    vd38.includes("Draw again anyway"));
+  check("38: the gate reads the saved record and the kit's own handed-off count",
+    vd38.includes("function finalityPrev(people)") &&
+    vd38.includes("var prev = loadSavedDraw();") &&
+    vd38.includes("if (handedOthers(prev).length < 1) return null;"));
+  check("38: the roster threshold is the documented one (symdiff <= 2, else 80% each way)",
+    vd38.includes("if (symdiff <= 2) return true;") &&
+    vd38.includes("inter >= 0.8 * newNames.length && inter >= 0.8 * prevNames.length"));
+  check("38: doDraw holds the completed-draw tail behind the warning",
+    vd38.includes("pendingDraw = { CORE: CORE, BANK: BANK, people: people, match: match, apartIdx: apartIdx, drawSource: drawSource, isRedraw: isRedraw, prev: prevFinal };") &&
+    vd38.includes("renderFinalityWarning(prevFinal);") &&
+    vd38.includes("finishDraw(CORE, BANK, people, match, apartIdx, drawSource, isRedraw);") &&
+    vd38.includes("function finishDraw(CORE, BANK, people, match, apartIdx, drawSource, isRedraw)"));
+  check("38: the warning renders in place of the kit, with the saved progress restated",
+    vd38.includes('el("div", "vd-finality")') &&
+    vd38.includes('box.appendChild(el("p", "vd-finality-line", S.finalityBody));') &&
+    vd38.includes("S.sharedOf(sent.length, total)") &&
+    vd38.includes("S.stillToSend(left.join(\", \"))"));
+  check("38: resume re-renders the first draw's kit with the CIRC-02 mint posture",
+    vd38.includes("prev.mintSettled = true;") &&
+    vd38.includes("lastRec = prev;") &&
+    vd38.includes("renderShare(prev);"));
+  check("38: proceed runs the held tail verbatim and never hard-blocks",
+    vd38.includes("function proceedPendingDraw()") &&
+    vd38.includes("finishDraw(p.CORE, p.BANK, p.people, p.match, p.apartIdx, p.drawSource, p.isRedraw);"));
+  check("38: telemetry is the three counts-only warning events",
+    vd38.includes('track("redraw_warning_shown"') &&
+    vd38.includes('track("redraw_warning_resumed"') &&
+    vd38.includes('track("redraw_warning_proceeded"'));
+  check("38: warning styles exist in variant-draw.css",
+    vdCss38.includes(".vd-finality{") && vdCss38.includes(".vd-finality-line{"));
 }
 
 console.log(`\ncore tests: ${pass} passed, ${fail} failed`);
