@@ -588,6 +588,19 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
   const dno = REG.surfaces["draw-names-online"];
   check("claims privacy fragment in draw-names-online meta",
     typeof dno.meta_description === "string" && dno.meta_description.includes(REG.facts.privacy_fragment_required_in["draw-names-online.meta_description"]));
+  // Privacy-fragment lock (Nov 30, 2026, privacy-consistency sweep):
+  // every surface listed in facts.privacy_fragment_required_in must
+  // carry its storage fragment in the named registry field, so the
+  // storage half can never again be edited out of a hero snippet
+  // while the secrecy half stays. The registry is the source; this
+  // loop enforces every entry, not just draw-names-online.
+  for (const [slot, fragment] of Object.entries(REG.facts.privacy_fragment_required_in)) {
+    const dot = slot.lastIndexOf(".");
+    const surf = REG.surfaces[slot.slice(0, dot)];
+    const field = slot.slice(dot + 1);
+    check(`claims privacy fragment in ${slot}`,
+      !!surf && typeof surf[field] === "string" && surf[field].includes(fragment));
+  }
   // Free prominence + sample bridge (Nov 21, 2026, friend-visit fix,
   // refined same day on Billy's screenshot verdict "still not
   // immediately clear it's free"): the strip first led with Free in
