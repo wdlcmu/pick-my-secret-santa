@@ -1707,125 +1707,233 @@ window.SS_ES_DOM = [
   "Elige la forma que mejor va con tu lugar.",
   0
  ],
+  [
+  "section[aria-label=\"Give it and reveal it\"] .advicecard > summary > strong",
+  "text",
+  "Déjalo en su escritorio.",
+  0
+ ],
  [
-  "section[aria-label=\"Give it and reveal it\"] > p",
-  "html",
-  "<strong>Déjalo en su escritorio.</strong> Déjalo en su escritorio antes de que empiece el trabajo. Aléjate antes de que se siente. Funciona mejor si sabes a qué hora llega.",
+  "section[aria-label=\"Give it and reveal it\"] .advicecard > p",
+  "text",
+  "Déjalo en su escritorio antes de que empiece el trabajo. Aléjate antes de que se siente. Funciona mejor si sabes a qué hora llega.",
+  0
+ ],
+  [
+  "section[aria-label=\"Give it and reveal it\"] .advicecard > summary > strong",
+  "text",
+  "Déjalo en su puerta.",
   1
  ],
  [
-  "section[aria-label=\"Give it and reveal it\"] > p",
-  "html",
-  "<strong>Déjalo en su puerta.</strong> Deja el regalo en la puerta de su casa. Toca una vez y aléjate rápido. ¿Va a llover? Déjalo primero bajo techo.",
+  "section[aria-label=\"Give it and reveal it\"] .advicecard > p",
+  "text",
+  "Deja el regalo en la puerta de su casa. Toca una vez y aléjate rápido. ¿Va a llover? Déjalo primero bajo techo.",
+  1
+ ],
+  [
+  "section[aria-label=\"Give it and reveal it\"] .advicecard > summary > strong",
+  "text",
+  "Déjalo en recepción.",
   2
  ],
  [
-  "section[aria-label=\"Give it and reveal it\"] > p",
-  "html",
-  "<strong>Déjalo en recepción.</strong> Déjalo en recepción o en la sala de correo. Pide al personal que se lo entregue más tarde. Pon solo su nombre en la etiqueta.",
+  "section[aria-label=\"Give it and reveal it\"] .advicecard > p",
+  "text",
+  "Déjalo en recepción o en la sala de correo. Pide al personal que se lo entregue más tarde. Pon solo su nombre en la etiqueta.",
+  2
+ ],
+  [
+  "section[aria-label=\"Give it and reveal it\"] .advicecard > summary > strong",
+  "text",
+  "Entrega con ayuda.",
   3
  ],
  [
-  "section[aria-label=\"Give it and reveal it\"] > p",
-  "html",
-  "<strong>Entrega con ayuda.</strong> Pídele a un amigo que no participa en el juego que lo entregue. Solo dirá una frase: esto es para ti. Elige a alguien que no revele tu nombre.",
+  "section[aria-label=\"Give it and reveal it\"] .advicecard > p",
+  "text",
+  "Pídele a un amigo que no participa en el juego que lo entregue. Solo dirá una frase: esto es para ti. Elige a alguien que no revele tu nombre.",
+  3
+ ],
+  [
+  "section[aria-label=\"Give it and reveal it\"] .advicecard > summary > strong",
+  "text",
+  "Escóndelo en su casillero.",
   4
  ],
  [
-  "section[aria-label=\"Give it and reveal it\"] > p",
-  "html",
-  "<strong>Escóndelo en su casillero.</strong> Déjalo en su casillero, su cubículo o su cajón. Usa un lugar que abra todos los días. Asegúrate de que nadie más pueda alcanzarlo.",
+  "section[aria-label=\"Give it and reveal it\"] .advicecard > p",
+  "text",
+  "Déjalo en su casillero, su cubículo o su cajón. Usa un lugar que abra todos los días. Asegúrate de que nadie más pueda alcanzarlo.",
+  4
+ ],
+  [
+  "section[aria-label=\"Give it and reveal it\"] .advicecard > summary > strong",
+  "text",
+  "Sorpresa en el buzón.",
   5
  ],
  [
-  "section[aria-label=\"Give it and reveal it\"] > p",
-  "html",
-  "<strong>Sorpresa en el buzón.</strong> Déjalo en su casillero de correo del trabajo. Agrega una etiqueta que diga: ábrelo después, a solas. Los regalos pequeños y blandos entran mejor así.",
+  "section[aria-label=\"Give it and reveal it\"] .advicecard > p",
+  "text",
+  "Déjalo en su casillero de correo del trabajo. Agrega una etiqueta que diga: ábrelo después, a solas. Los regalos pequeños y blandos entran mejor así.",
+  5
+ ],
+  [
+  "section[aria-label=\"Give it and reveal it\"] .advicecard > summary > strong",
+  "text",
+  "Caja sencilla por correo.",
   6
  ],
  [
-  "section[aria-label=\"Give it and reveal it\"] > p",
-  "html",
-  "<strong>Caja sencilla por correo.</strong> Envíalo en una caja sencilla y resistente. No escribas nombre ni dirección del remitente. Envíalo temprano: el correo se retrasa en temporada de fiestas.",
+  "section[aria-label=\"Give it and reveal it\"] .advicecard > p",
+  "text",
+  "Envíalo en una caja sencilla y resistente. No escribas nombre ni dirección del remitente. Envíalo temprano: el correo se retrasa en temporada de fiestas.",
+  6
+ ],
+  [
+  "section[aria-label=\"Give it and reveal it\"] .advicecard > summary > strong",
+  "text",
+  "Pistas escondidas.",
   7
  ],
  [
-  "section[aria-label=\"Give it and reveal it\"] > p",
-  "html",
-  "<strong>Pistas escondidas.</strong> Esconde el regalo en un lugar seguro y cercano. Deja una primera pista donde seguro la verá. Cada pista lleva a la siguiente. La última pista lleva al regalo.",
+  "section[aria-label=\"Give it and reveal it\"] .advicecard > p",
+  "text",
+  "Esconde el regalo en un lugar seguro y cercano. Deja una primera pista donde seguro la verá. Cada pista lleva a la siguiente. La última pista lleva al regalo.",
+  7
+ ],
+  [
+  "section[aria-label=\"Give it and reveal it\"] .advicecard > summary > strong",
+  "text",
+  "Caja señuelo.",
   8
  ],
  [
-  "section[aria-label=\"Give it and reveal it\"] > p",
-  "html",
-  "<strong>Caja señuelo.</strong> Pon el regalo dentro de una caja más grande y graciosa. Envuelve esa caja en papel sencillo. La forma rara esconde lo que hay dentro. Agrega relleno suave para que nada suene.",
+  "section[aria-label=\"Give it and reveal it\"] .advicecard > p",
+  "text",
+  "Pon el regalo dentro de una caja más grande y graciosa. Envuelve esa caja en papel sencillo. La forma rara esconde lo que hay dentro. Agrega relleno suave para que nada suene.",
+  8
+ ],
+  [
+  "section[aria-label=\"Give it and reveal it\"] .advicecard > summary > strong",
+  "text",
+  "Déjalo en la mesa de regalos.",
   9
  ],
  [
-  "section[aria-label=\"Give it and reveal it\"] > p",
-  "html",
-  "<strong>Déjalo en la mesa de regalos.</strong> Ponlo temprano en la mesa de regalos compartida. Llega antes que tu persona. Luego únete al grupo como todos los demás.",
-  10
+  "section[aria-label=\"Give it and reveal it\"] .advicecard > p",
+  "text",
+  "Ponlo temprano en la mesa de regalos compartida. Llega antes que tu persona. Luego únete al grupo como todos los demás.",
+  9
  ],
- [
+  [
   "section[aria-label=\"Give it and reveal it\"] > p",
   "text",
   "Para todas las formas: usa papel de envolver sencillo. Imprime la etiqueta. Tu letra te delata.",
-  11
+  1
  ],
- [
+  [
   "section[aria-label=\"Give it and reveal it\"] > p",
   "text",
   "Elige un juego para todo el grupo.",
+  2
+ ],
+  [
+  "section[aria-label=\"Give it and reveal it\"] .advicecard > summary > strong",
+  "text",
+  "Adivina primero.",
+  10
+ ],
+ [
+  "section[aria-label=\"Give it and reveal it\"] .advicecard > p",
+  "text",
+  "Abran un regalo a la vez, por turnos. Cada persona primero adivina quién es su amigo secreto. Solo entonces el amigo secreto se revela.",
+  10
+ ],
+  [
+  "section[aria-label=\"Give it and reveal it\"] .advicecard > summary > strong",
+  "text",
+  "Pista en la etiqueta.",
+  11
+ ],
+ [
+  "section[aria-label=\"Give it and reveal it\"] .advicecard > p",
+  "text",
+  "Escribe una pista en la etiqueta del regalo. Lee la etiqueta en voz alta antes de abrir. El grupo adivina solo con la pista.",
+  11
+ ],
+  [
+  "section[aria-label=\"Give it and reveal it\"] .advicecard > summary > strong",
+  "text",
+  "Juego de las tres pistas.",
   12
  ],
  [
-  "section[aria-label=\"Give it and reveal it\"] > p",
-  "html",
-  "<strong>Adivina primero.</strong> Abran un regalo a la vez, por turnos. Cada persona primero adivina quién es su amigo secreto. Solo entonces el amigo secreto se revela.",
+  "section[aria-label=\"Give it and reveal it\"] .advicecard > p",
+  "text",
+  "Cada amigo secreto da tres pistas, una por una. Las pistas empiezan difíciles y se vuelven más fáciles. La persona adivina después de cada pista.",
+  12
+ ],
+  [
+  "section[aria-label=\"Give it and reveal it\"] .advicecard > summary > strong",
+  "text",
+  "Nota dentro del papel.",
   13
  ],
  [
-  "section[aria-label=\"Give it and reveal it\"] > p",
-  "html",
-  "<strong>Pista en la etiqueta.</strong> Escribe una pista en la etiqueta del regalo. Lee la etiqueta en voz alta antes de abrir. El grupo adivina solo con la pista.",
+  "section[aria-label=\"Give it and reveal it\"] .advicecard > p",
+  "text",
+  "Esconde una nota firmada dentro del papel de envolver. Tu persona la encuentra mientras abre el regalo. Deja el exterior del regalo en blanco.",
+  13
+ ],
+  [
+  "section[aria-label=\"Give it and reveal it\"] .advicecard > summary > strong",
+  "text",
+  "Ponte de pie y señala.",
   14
  ],
  [
-  "section[aria-label=\"Give it and reveal it\"] > p",
-  "html",
-  "<strong>Juego de las tres pistas.</strong> Cada amigo secreto da tres pistas, una por una. Las pistas empiezan difíciles y se vuelven más fáciles. La persona adivina después de cada pista.",
+  "section[aria-label=\"Give it and reveal it\"] .advicecard > p",
+  "text",
+  "Después del último regalo, todos los amigos secretos se ponen de pie. Cada persona señala su mejor suposición. Los amigos secretos se sientan cuando alguien acierta.",
+  14
+ ],
+  [
+  "section[aria-label=\"Give it and reveal it\"] .advicecard > summary > strong",
+  "text",
+  "Revienta el globo.",
   15
  ],
  [
-  "section[aria-label=\"Give it and reveal it\"] > p",
-  "html",
-  "<strong>Nota dentro del papel.</strong> Esconde una nota firmada dentro del papel de envolver. Tu persona la encuentra mientras abre el regalo. Deja el exterior del regalo en blanco.",
+  "section[aria-label=\"Give it and reveal it\"] .advicecard > p",
+  "text",
+  "Pon el nombre de cada amigo secreto dentro de un globo. Cada persona revienta uno después de abrir su regalo. El nombre de adentro revela a su amigo secreto.",
+  15
+ ],
+  [
+  "section[aria-label=\"Give it and reveal it\"] .advicecard > summary > strong",
+  "text",
+  "Revelación en video.",
   16
  ],
  [
-  "section[aria-label=\"Give it and reveal it\"] > p",
-  "html",
-  "<strong>Ponte de pie y señala.</strong> Después del último regalo, todos los amigos secretos se ponen de pie. Cada persona señala su mejor suposición. Los amigos secretos se sientan cuando alguien acierta.",
+  "section[aria-label=\"Give it and reveal it\"] .advicecard > p",
+  "text",
+  "Graba un clip corto antes de la fiesta. Empieza con un sombrero o una máscara. Quítatelo y di tu nombre. Reproduzcan los clips después del último regalo.",
+  16
+ ],
+  [
+  "section[aria-label=\"Give it and reveal it\"] .advicecard > summary > strong",
+  "text",
+  "Todos a la vez.",
   17
  ],
  [
-  "section[aria-label=\"Give it and reveal it\"] > p",
-  "html",
-  "<strong>Revienta el globo.</strong> Pon el nombre de cada amigo secreto dentro de un globo. Cada persona revienta uno después de abrir su regalo. El nombre de adentro revela a su amigo secreto.",
-  18
- ],
- [
-  "section[aria-label=\"Give it and reveal it\"] > p",
-  "html",
-  "<strong>Revelación en video.</strong> Graba un clip corto antes de la fiesta. Empieza con un sombrero o una máscara. Quítatelo y di tu nombre. Reproduzcan los clips después del último regalo.",
-  19
- ],
- [
-  "section[aria-label=\"Give it and reveal it\"] > p",
-  "html",
-  "<strong>Todos a la vez.</strong> Díganlo todos a la vez después del último regalo. Sin adivinanzas, sin juegos, todos los nombres juntos. Un amigo secreto puede quedarse en secreto si quiere.",
-  20
+  "section[aria-label=\"Give it and reveal it\"] .advicecard > p",
+  "text",
+  "Díganlo todos a la vez después del último regalo. Sin adivinanzas, sin juegos, todos los nombres juntos. Un amigo secreto puede quedarse en secreto si quiere.",
+  17
  ],
  [
   "#revealError h2",
