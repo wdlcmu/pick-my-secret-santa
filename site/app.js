@@ -1757,7 +1757,7 @@
     wrapText(x, pick.why, 540, y + 16, 880, 48, 3);
     x.fillStyle = "#71634f";
     x.font = "600 34px sans-serif";
-    x.fillText("Pick My Secret Santa, pickmysecretsanta.com", 540, 1010);
+    x.fillText("Pick My Secret Santa", 540, 1010);
     x.fillStyle = "#17603c";
     x.font = "600 30px sans-serif";
     x.fillText(T("mine.card_run") || "Run your own draw: pickmysecretsanta.com", 540, 1052);
@@ -3487,7 +3487,7 @@
     x.fillText(T("receipt.shows_no_matches") || "This receipt shows no matches.", 540, y + 110);
     x.fillStyle = "#71634f";
     x.font = "600 34px sans-serif";
-    x.fillText("Pick My Secret Santa, pickmysecretsanta.com", 540, 1010);
+    x.fillText("Pick My Secret Santa", 540, 1010);
     x.fillStyle = "#17603c";
     x.font = "600 30px sans-serif";
     x.fillText(T("receipt.run_your_own") || "Draw your own names, free, no sign-up", 540, 1052);

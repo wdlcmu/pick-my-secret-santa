@@ -1505,11 +1505,6 @@ window.SS_ES_DOM = [
   "Haz tu propio sorteo"
  ],
  [
-  "#ownDrawCard",
-  "text",
-  "Sortea nombres en unos 2 minutos"
- ],
- [
   "#wishBlock h2",
   "text",
   "Su lista de deseos"
@@ -1693,16 +1688,6 @@ window.SS_ES_DOM = [
   "#lostLinkHint",
   "text",
   "Si pierdes este enlace, pídele a tu organizador que te lo envíe de nuevo: puede hacerlo."
- ],
- [
-  "#ownDrawTitle",
-  "text",
-  "¿Necesitas un sorteo para otro grupo?"
- ],
- [
-  "#ownDrawHint",
-  "text",
-  "Gratis. Sin registro y sin correos."
  ],
  [
   "section[aria-label=\"Give it and reveal it\"] h2",
