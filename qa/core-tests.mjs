@@ -326,11 +326,11 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
     "secret-santa-for-remote-teams.html", "secret-santa-generator-for-classroom.html", "secret-santa-generator-no-sign-up.html",
     "secret-santa-generator-with-exclusions.html", "secret-santa-generator-without-email.html", "secret-santa-generator.html",
     "secret-santa-name-picker.html", "secret-snowflake-generator.html", "virtual-secret-santa.html"];
-  check("all 16 variant draw surfaces load variant-draw.js (versioned ?v=tm8 since the finality warning, SPEC-SS-FINALITY-01)",
-    variantPages.every(f => fs.readFileSync(new URL("../site/" + f, import.meta.url), "utf8").includes('src="/variant-draw.js?v=tm8"')));
+  check("all 16 variant draw surfaces load variant-draw.js (versioned ?v=tm9 since the finality warning, SPEC-SS-FINALITY-01)",
+    variantPages.every(f => fs.readFileSync(new URL("../site/" + f, import.meta.url), "utf8").includes('src="/variant-draw.js?v=tm9"')));
   const idxSrc2 = fs.readFileSync(new URL("../site/index.html", import.meta.url), "utf8");
   check("homepage draw surface mounts the shared variant draw (SPEC-SS-CONVERGE-01)",
-    idxSrc2.includes('data-vdraw data-lang="en"') && idxSrc2.includes('src="/variant-draw.js?v=tm8"') &&
+    idxSrc2.includes('data-vdraw data-lang="en"') && idxSrc2.includes('src="/variant-draw.js?v=tm9"') &&
     idxSrc2.includes('href="/variant-draw.css?v=tm5"'));
   // Ask strings: keys exist in both packs with identical key sets.
   const askKeys = ["ask_words.recipient_helper", "ask_words.recipient_privacy",
@@ -1960,7 +1960,7 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
     vdN.includes("groupInput.maxLength = 40") && !vdN.includes("groupInput.maxLength = 60"));
   check("name consistency: variant draw + draft reads strip invisibles like the wizard",
     vdN.includes("var groupName = CORE.stripInvisible(groupInput.value).trim();") &&
-    vdN.includes('group: groupAuto ? "" : CORE.stripInvisible(groupInput.value).trim(),'));
+    vdN.includes('group: groupAuto ? "" : (window.SS_CORE ? window.SS_CORE.stripInvisible(groupInput.value) : groupInput.value).trim(),'));
   check("name consistency: prefill slices agree at 40 (variant + helper)",
     vdN.includes("Array.from(p.group).slice(0, 40)") && !vdN.includes("slice(0, 60)") &&
     helpN.includes('setup.group = (v || "").trim().slice(0, 40);'));
@@ -2009,7 +2009,7 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
     vdG.includes("groupInput.value = genGroupNameFirst();") &&
     vdG.includes("var groupAuto = true;"));
   check("groupname: a generator-owned value is not draft content and the bridge can land over it",
-    vdG.includes('group: groupAuto ? "" : CORE.stripInvisible(groupInput.value).trim()') &&
+    vdG.includes('group: groupAuto ? "" : (window.SS_CORE ? window.SS_CORE.stripInvisible(groupInput.value) : groupInput.value).trim()') &&
     vdG.includes("(p.groupForce || !groupInput.value || groupAuto)"));
   check("groupname: shuffle fires a counts-only event — the name never rides it",
     vdG.includes('track("group_name_shuffled", { tool: "secret-santa" })'));

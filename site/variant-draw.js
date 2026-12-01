@@ -1395,7 +1395,7 @@
       // SPEC-SS-GROUPNAME-01: a generator-owned value is a
       // suggestion, not draft content — the store keeps only
       // what the organizer put in themselves.
-      group: groupAuto ? "" : CORE.stripInvisible(groupInput.value).trim(),
+      group: groupAuto ? "" : (window.SS_CORE ? window.SS_CORE.stripInvisible(groupInput.value) : groupInput.value).trim(),
       me: meMarkedName(),
       band: band,
       free: bandFree,
