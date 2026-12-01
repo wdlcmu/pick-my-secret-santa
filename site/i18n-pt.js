@@ -449,6 +449,8 @@ window.SS_PT = {
  "manage_view.more_for": "Mais opções para {name}",
  "manage_view.nudge_for": "Enviar um lembrete para {name}",
  "manage_view.still_waiting_title": "Ainda esperando",
+ "manage_view.still_waiting_line": "Ainda esperando: {names}",
+ "manage_tools.title": "Ferramentas do organizador",
  "manage_view.copy_reminder_for": "Copiar um lembrete para {name}",
  "manage_view.copy_group_reminder": "Copiar um lembrete para o grupo",
  "manage_view.group_reminder_copied": "Copiado \u2014 cole no chat do grupo. N\u00e3o leva links, ent\u00e3o \u00e9 seguro compartilhar l\u00e1.",

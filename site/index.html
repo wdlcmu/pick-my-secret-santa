@@ -315,6 +315,24 @@ localStorage.setItem("fleet_ft2",JSON.stringify(ft));
   .sharecard{
     border:2px solid var(--line);border-radius:14px;padding:14px;margin-top:12px;background:#fff;
   }
+  /* Organiser panel (Nov 30, 2026): one rectangle at the top of
+     the share kit holding the group announcement + manage link;
+     the moved blocks lose their own card chrome inside it. */
+  /* Manage page tools fold (Nov 30, 2026): one collapsed
+     "Organizer tools" section under the people list. */
+  .managetools{border:2px solid var(--line);border-radius:14px;background:#fff;margin-top:12px}
+  .managetools>summary{
+    display:flex;align-items:center;min-height:48px;padding:10px 14px;
+    cursor:pointer;list-style:none;font-weight:800;font-size:16px;
+  }
+  .managetools>summary::-webkit-details-marker{display:none}
+  .managetools>summary::after{content:"▸";margin-left:auto;color:var(--muted);font-weight:800}
+  .managetools[open ]>summary::after{content:"▾"}
+  .managetools-body{padding:0 14px 14px}
+  .managetools-body .remintbtn{margin-top:12px}
+  .orgpanel{grid-column:1/-1;border-color:var(--pine);background:#fffdf6}
+  .orgpanel .orgpanel-sub{border:0;border-radius:0;box-shadow:none;background:transparent;padding:0;margin:0}
+  .orgpanel .orgpanel-sub + .orgpanel-sub{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
   /* SPEC-SS-SENDSEQ-01 (Nov 18, 2026): guided send sequence —
      a handed-off person's card compacts; the next person's
      card carries the outline. Buttons keep their size. */
@@ -1637,9 +1655,9 @@ function fleetSessionMarks(){
 </script>
 <script src="bank.js?v=2113"></script>
 <script src="core.js?v=2118"></script>
-<script src="i18n-es.js?v=rk71"></script>
-<script src="i18n-pt.js?v=rk73"></script>
-<script src="app.js?v=rk57"></script>
+<script src="i18n-es.js?v=rk72"></script>
+<script src="i18n-pt.js?v=rk74"></script>
+<script src="app.js?v=rk58"></script>
 <script>
 /* SPEC-SS-CONVERGE-01 (Nov 18, 2026): the draw tool on this page is
    the shared single-screen module; its language follows the same

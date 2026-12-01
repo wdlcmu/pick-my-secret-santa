@@ -274,9 +274,9 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
   check("app.js stamps groupBody.lang from the record", appSrc.includes("groupBody.lang = rec.lang"));
   check("app.js resolves pt as a language", appSrc.includes('l === "es" || l === "pt"'));
   const idxSrc = fs.readFileSync(new URL("../site/index.html", import.meta.url), "utf8");
-  check("index loads the PT pack at rk73", idxSrc.includes("i18n-pt.js?v=rk73"));
-  check("index loads the ES pack at rk71", idxSrc.includes("i18n-es.js?v=rk71"));
-  check("index loads app.js at rk57", idxSrc.includes("app.js?v=rk57"));
+  check("index loads the PT pack at rk74", idxSrc.includes("i18n-pt.js?v=rk74"));
+  check("index loads the ES pack at rk72", idxSrc.includes("i18n-es.js?v=rk72"));
+  check("index loads app.js at rk58", idxSrc.includes("app.js?v=rk58"));
   check("index links the PT page from the homepage", idxSrc.includes('href="/amigo-secreto-online"'));
   check("index declares the pt hreflang", idxSrc.includes('hreflang="pt" href="https://pickmysecretsanta.com/amigo-secreto-online"'));
   const ptPage = fs.readFileSync(new URL("../site/amigo-secreto-online.html", import.meta.url), "utf8");
@@ -1073,8 +1073,8 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
     esSrc.includes('"share.confirm_copied_msg"') && ptSrc.includes('"share.confirm_copied_msg"'));
   check("simfix 6: the manage page still copies a bare link under its link label",
     appSrcF.includes('TF("manage_view.copy_link_for", { name: person.n })'));
-  check("simfix 7: nudge feedback names the nudge in app.js and both packs (3 surfaces since Nov 23, 2026: completion kit, manage rows, Still waiting)",
-    (appSrcF.match(/share\.confirm_nudge_copied/g) || []).length === 3 &&
+  check("simfix 7: nudge feedback names the nudge in app.js and both packs (2 surfaces since Nov 30, 2026: completion kit, manage rows — the Still waiting duplicate was removed)",
+    (appSrcF.match(/share\.confirm_nudge_copied/g) || []).length === 2 &&
     esSrc.includes('"share.confirm_nudge_copied": "Recordatorio de {name} copiado') &&
     ptSrc.includes('"share.confirm_nudge_copied": "Lembrete de {name} copiado'));
   check("simfix 9: helper bubble yields to the blocks it covered; interests block yields the button",
@@ -1910,15 +1910,15 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
   const appR = fs.readFileSync(new URL("../site/app.js", import.meta.url), "utf8");
   const esR = fs.readFileSync(new URL("../site/i18n-es.js", import.meta.url), "utf8");
   const ptR = fs.readFileSync(new URL("../site/i18n-pt.js", import.meta.url), "utf8");
-  check("resend: Still waiting section exists and builds only from known-unopened, non-revoked people",
-    appR.includes('T("manage_view.still_waiting_title") || "Still waiting"') &&
+  check("resend: Still waiting summary builds only from known-unopened, non-revoked people",
+    appR.includes('TF("manage_view.still_waiting_line", { names: swNames })') &&
     appR.includes("if (!(e2 && (e2.o || e2.r))) waiting.push(person);") &&
     appR.includes("if (person.x) return;"));
-  check("resend: per-person reminder reuses the locked nudge with only that person's link, share-first, as manage_nudge/still_waiting",
-    appR.includes('nudgeText({ budget: rec.b, bf: rec.bf }, person.n, surl)') &&
-    appR.includes('var surl = SHORT_BASE + "/s/" + person.c;') &&
-    appR.includes('surface: "still_waiting"') &&
-    appR.includes('TF("manage_view.copy_reminder_for", { name: person.n })'));
+  check("resend: no duplicated per-person reminder — the row Nudge is the single per-person reminder action (Nov 30 dedupe)",
+    !appR.includes('TF("manage_view.copy_reminder_for", { name: person.n })') &&
+    !appR.includes('surface: "still_waiting"') &&
+    appR.includes('TF("manage_view.nudge_for", { name: person.n })') &&
+    (appR.match(/fleetTrack\("manage_nudge"/g) || []).length === 1);
   check("resend: group reminder event fires counts only (no names, no codes)",
     appR.includes('fleetTrack("manage_group_reminder"') &&
     appR.includes("waiting_count: waiting.length") &&
@@ -2087,9 +2087,9 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
     app.includes('fleetTrack("interests_section_viewed"') && app.includes("sectionViewsFired"));
   // Item 5 — nudge event spellings at their fire sites (code-side
   // confirmation; production firing was proven live Nov 23).
-  check("27n manage_nudge spelled identically at both fire sites",
-    (app.match(/fleetTrack\("manage_nudge"/g) || []).length === 2 &&
-    app.includes('surface: "still_waiting"'));
+  check("27n manage_nudge fires at its one remaining fire site (the row Nudge, Nov 30 dedupe)",
+    (app.match(/fleetTrack\("manage_nudge"/g) || []).length === 1 &&
+    !app.includes('surface: "still_waiting"'));
   check("27o manage_group_reminder fire site intact", (app.match(/fleetTrack\("manage_group_reminder"/g) || []).length === 1);
   // Payload hygiene: none of the new events carries a name-shaped prop.
   check("27p new events carry counts/enums only", !/draw_pressed[\s\S]{0,120}(name|link|token)/.test(app) &&

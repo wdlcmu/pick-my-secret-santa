@@ -445,6 +445,8 @@ window.SS_ES = {
  "manage_view.more_for": "Más opciones para {name}",
  "manage_view.nudge_for": "Enviar un recordatorio a {name}",
  "manage_view.still_waiting_title": "Todavía esperando",
+ "manage_view.still_waiting_line": "Todavía esperando: {names}",
+ "manage_tools.title": "Herramientas del organizador",
  "manage_view.copy_reminder_for": "Copiar un recordatorio para {name}",
  "manage_view.copy_group_reminder": "Copiar un recordatorio para el grupo",
  "manage_view.group_reminder_copied": "Copiado \u2014 p\u00e9galo en el chat del grupo. No lleva enlaces, as\u00ed que es seguro compartirlo ah\u00ed.",

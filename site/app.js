@@ -3798,17 +3798,40 @@
     }
   }
 
+  /* Organiser panel (Nov 30, 2026): the two organiser-level
+     controls — the group announcement and the manage link — in
+     ONE card at the TOP of the share kit, above the per-person
+     envelopes, so the organiser manages from one place instead
+     of scrolling past every envelope. The blocks are MOVED here
+     (the same groupMessageCard / manageCardEl builders, chrome
+     stripped by the .orgpanel-sub CSS), never duplicated: each
+     control still exists exactly once on the screen. */
+  function organiserPanelEl(groupName, band, rec) {
+    var panel = make("div", "sharecard orgpanel");
+    var g = groupMessageCard(groupName, band);
+    g.classList.add("orgpanel-sub");
+    panel.appendChild(g);
+    var mc = manageCardEl(rec);
+    if (mc) {
+      mc.classList.add("orgpanel-sub");
+      panel.appendChild(mc);
+    }
+    return panel;
+  }
+
   function renderShareCardsInto(box, rec) {
     box.innerHTML = "";
     // Large draws (Nov 26, 2026): past a dozen people the kit
     // wears the compact envelope density (index.html CSS), so a
     // 20-person results screen stays close to its old length.
     box.classList.toggle("env-many", !!(rec.links && rec.links.length > 12));
-    // Checkpoint-2 P2: same order as the fresh results screen —
-    // per-person cards first, group card below them, copy-all last
-    // as a secondary action, then the manage card.
+    // Order (Nov 30, 2026): headline, explainer, the organiser
+    // panel (group announcement + manage link, moved to the top),
+    // then the per-person cards, copy-all last as a secondary
+    // action. The fresh results screen assembles the same way.
     box.appendChild(make("h3", "kit-head", T("share.kit_headline") || "Your draw is ready. Send each person their private match link."));
     box.appendChild(make("p", "kit-explainer", T("share.kit_explainer") || "Send each person only their own link — it shows them their match."));
+    box.appendChild(organiserPanelEl(rec.customGroup ? rec.group : null, rec.bf || rec.budget, rec));
     var ownKit = kitOwnName(rec);
     rec.links.forEach(function (link) {
       var url = shareUrl(link.token, link.for);
@@ -3832,13 +3855,10 @@
       if (!(ownKit && link.for === ownKit) && sharedList(rec).indexOf(link.for) !== -1) card.appendChild(sharedMarkEl());
       box.appendChild(card);
     });
-    box.appendChild(groupMessageCard(rec.customGroup ? rec.group : null, rec.bf || rec.budget));
     box.appendChild(copyAllCard(rec.links.map(function (link) {
       return { name: link.for, token: link.token };
     })));
     if (!rec.sl) box.appendChild(upgradeCardEl(rec));
-    var mcSaved = manageCardEl(rec);
-    if (mcSaved) box.appendChild(mcSaved);
     // SPEC-SS-SENDSEQ-01: restored progress paints the walk
     // state (done cards compact, next card outlined) on the
     // first render too, not only after a fresh mark.
@@ -5278,10 +5298,11 @@
     // group, count and budget a second time, so it stays empty + hidden.
     el("drawSummary").textContent = "";
     el("drawSummary").hidden = true;
-    // Checkpoint-2 P2: per-person cards first (the screen's one job),
-    // then the group card, then copy-all as a secondary action, then
-    // the manage card — the variant pages' order.
+    // Order (Nov 30, 2026): the organiser panel first (group
+    // announcement + manage link), then the per-person cards,
+    // then copy-all as a secondary action.
     var ownWiz = state.savedRec ? kitOwnName(state.savedRec) : "";
+    box.appendChild(organiserPanelEl(rawGroupName || null, bandShown, state.savedRec));
     tokens.forEach(function (t) {
       var link = shareUrl(t.token, t.giver);
       var card = make("div", "sharecard");
@@ -5307,12 +5328,9 @@
       }
       box.appendChild(card);
     });
-    box.appendChild(groupMessageCard(rawGroupName || null, bandShown));
     box.appendChild(copyAllCard(tokens.map(function (t) {
       return { name: t.giver, token: t.token };
     })));
-    var mcFresh = manageCardEl(state.savedRec);
-    if (mcFresh) box.appendChild(mcFresh);
     armExitGuard(tokens);
   }
 
@@ -6687,17 +6705,22 @@
        recovery action, so redrawing beat resending). Shown
        only when at least one non-revoked person's link is
        known unopened (never on a failed progress read — we
-       do not guess). Two actions, one leak rule:
-       - Per person: the SAME locked nudge message the rows
-         carry (only that person's own link), share-sheet
-         first where the device has one, copy otherwise —
-         fired as manage_nudge with surface "still_waiting".
-       - One group reminder naming everyone still waiting and
-         pointing them at their private messages from the
-         organizer. It carries NO link at all, ever: a message
-         holding everyone's links pasted into a group chat is
-         a leak, and the group chat is where reminders land.
-         Fired as manage_group_reminder, counts only. */
+       do not guess).
+       Nov 30, 2026 (Billy, manage-page simplification): the
+       block no longer repeats every waiting person with a
+       second, parallel per-person reminder button — the rows
+       above already carry the ONE per-person reminder action
+       (Nudge {name}, the locked nudge message, share-first).
+       Usage agreed: the row nudge had real use (5 manage_nudge
+       completions since Nov 23), the duplicated Copy-reminder
+       buttons had one. What remains here: a summary line
+       naming who is still waiting, and the one group reminder
+       naming everyone still waiting and pointing them at
+       their private messages from the organizer. It carries
+       NO link at all, ever: a message holding everyone's
+       links pasted into a group chat is a leak, and the group
+       chat is where reminders land. Fired as
+       manage_group_reminder, counts only. */
     if (!failed) {
       var waiting = [];
       rec.people.forEach(function (person) {
@@ -6708,37 +6731,10 @@
       if (waiting.length) {
         var sw = make("div", "stillwaiting");
         sw.style.marginTop = "16px";
-        sw.appendChild(make("p", "pline", T("manage_view.still_waiting_title") || "Still waiting"));
-        waiting.forEach(function (person) {
-          var srow = make("div", "prow");
-          srow.appendChild(make("span", "pname", person.n));
-          var surl = SHORT_BASE + "/s/" + person.c;
-          var rb = make("button", "altbtn pact-secondary", TF("manage_view.copy_reminder_for", { name: person.n }) || ("Copy reminder for " + person.n));
-          rb.type = "button";
-          rb.addEventListener("click", function () {
-            var text = nudgeText({ budget: rec.b, bf: rec.bf }, person.n, surl);
-            function fireReminder(channel) {
-              try {
-                if (typeof fleetTrack === "function") {
-                  fleetTrack("manage_nudge", mergeProps({ tool: "secret-santa", channel: channel, surface: "still_waiting" }, drawIdProps()));
-                }
-              } catch (e3) {}
-            }
-            if (navigator.share) {
-              navigator.share({ title: T("messages.share_sheet_title") || "Pick My Secret Santa", text: text })
-                .then(function () {
-                  trackShare("native", "message", person.n); trackManageAction("share-reminder");
-                  fireReminder("share");
-                }, function () {});
-            } else {
-              trackShare("clipboard", "message", person.n); trackManageAction("copy-reminder");
-              fireReminder("clipboard");
-              copyText(text, rb, TF("share.confirm_nudge_copied", { name: person.n }) || ("Copied " + person.n + "\u2019s reminder \u2014 paste it anywhere."));
-            }
-          });
-          srow.appendChild(rb);
-          sw.appendChild(srow);
-        });
+        var swNames = joinNames(waiting.map(function (p) { return p.n; }));
+        sw.appendChild(make("p", "pline",
+          TF("manage_view.still_waiting_line", { names: swNames }) ||
+          ((T("manage_view.still_waiting_title") || "Still waiting") + ": " + swNames)));
         var gb = make("button", "altbtn", T("manage_view.copy_group_reminder") || "Copy a group reminder");
         gb.type = "button";
         gb.style.marginTop = "10px";
@@ -7019,6 +7015,21 @@
     var opensBox = make("div", null);
     sec.appendChild(opensBox);
     loadManageRows(opensBox, code, rec);
+    // Organizer tools (Nov 30, 2026, Billy's manage-page
+    // simplification): everything that is not the status block
+    // or the people list folds into ONE collapsed section —
+    // the receipt, the pairings card, the slips card, the
+    // group-link card, copy-all-links, the manage-link card
+    // and the manage-link rotation, built below and appended
+    // into toolsBody in that order. The first screen is the
+    // status line + the people list, nothing else competing.
+    // The delete card stays OUTSIDE the fold, visible and
+    // separate at the bottom (destructive — never buried).
+    var tools = make("details", "managetools");
+    tools.appendChild(make("summary", null, T("manage_tools.title") || "Organizer tools"));
+    var toolsBody = make("div", "managetools-body");
+    tools.appendChild(toolsBody);
+    sec.appendChild(tools);
     // SPEC-SS-RESULTSKIT-01 (S7): manage-link rotation lives HERE,
     // under the people list — moved off the results / saved share
     // kits, where it sat at full weight on a sending screen. Same
@@ -7063,7 +7074,6 @@
           remintBtn.textContent = T("manage_card_on_share.get_new_manage_link") || "Get a new manage link";
         });
     });
-    sec.appendChild(remintBtn);
     var receiptBox = make("div", null);
     receiptBox.id = "manageReceiptBox";
     buildReceipt(receiptBox, {
@@ -7071,7 +7081,7 @@
       names: rec.people.map(function (p) { return p.n; }),
       pairs: rec.pairs, omitGroupLine: true, omitPeopleLine: true
     });
-    sec.appendChild(receiptBox);
+    toolsBody.appendChild(receiptBox);
     // SPEC-SS-PEEK-01 (Nov 19, 2026): the pairings card — the
     // manage page's one door to the full list, framed for the
     // admin case (a teacher or manager running a draw they are
@@ -7089,13 +7099,14 @@
     peekCard.appendChild(peekRow);
     var peekListBox = make("div", null);
     peekCard.appendChild(peekListBox);
-    sec.appendChild(peekCard);
+    toolsBody.appendChild(peekCard);
     peekBtn.addEventListener("click", function () { showPeekGate(code, peekListBox); });
     // SPEC-SS-MANAGEFIND-01: the status block's entry line
     // lands here — the card scrolled into view (so the list
     // the gate eventually renders is on screen when the gate
     // closes) and the same gate opened. One gate, two doors.
     peekEntry.addEventListener("click", function () {
+      tools.open = true;
       peekCard.scrollIntoView();
       showPeekGate(code, peekListBox);
     });
@@ -7119,7 +7130,7 @@
       slipsCard.appendChild(slipsRow);
       var slipsErrBox = make("div", null);
       slipsCard.appendChild(slipsErrBox);
-      sec.appendChild(slipsCard);
+      toolsBody.appendChild(slipsCard);
       slipsBtn.addEventListener("click", function () { showSlipsGate(code, rec, slipsErrBox); });
     }
     // SPEC-SS-GROUPLINK-01 (Nov 19, 2026): the group-link card.
@@ -7140,7 +7151,7 @@
       T("group_link.line") || "Share one link instead of sending each person\u2019s separately: everyone finds their own name and opens only their match. Anyone with this link sees the group\u2019s names, so use it only with a group you trust."));
     var groupCtl = make("div", null);
     groupCard.appendChild(groupCtl);
-    sec.appendChild(groupCard);
+    toolsBody.appendChild(groupCard);
     function paintGroupLink(evcode) {
       groupCtl.innerHTML = "";
       var gurl = SHORT_BASE + "/e/" + evcode;
@@ -7248,7 +7259,7 @@
       });
       copyAllRow.appendChild(copyAllBtn);
       copyAllCard2.appendChild(copyAllRow);
-      sec.appendChild(copyAllCard2);
+      toolsBody.appendChild(copyAllCard2);
     }
     var url = SHORT_BASE + "/g/" + code;
     var card = make("div", "sharecard");
@@ -7265,7 +7276,8 @@
     card.appendChild(row);
     card.appendChild(make("p", "hint",
       T("manage_view.group_link_warning") || "Anyone with this link can manage the draw and open every person's private link. Keep it like a password, and never post it in a group chat."));
-    sec.appendChild(card);
+    toolsBody.appendChild(card);
+    toolsBody.appendChild(remintBtn);
     var backBtn2 = make("button", "secondary", T("manage_view.run_it_back") || "Run it back with this group");
     backBtn2.type = "button";
     backBtn2.addEventListener("click", function () {
