@@ -637,7 +637,7 @@
     track("chat_step", { step: "group" });
     helperSay(S.groupPrompt);
     var tf = textForm(S.groupPh, function (v) {
-      setup.group = (v || "").trim().slice(0, 60);
+      setup.group = (v || "").trim().slice(0, 40);
       userSay(setup.group || S.groupSkipAnswer);
       stepNames();
     });

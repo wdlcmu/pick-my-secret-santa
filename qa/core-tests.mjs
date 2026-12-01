@@ -326,11 +326,11 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
     "secret-santa-for-remote-teams.html", "secret-santa-generator-for-classroom.html", "secret-santa-generator-no-sign-up.html",
     "secret-santa-generator-with-exclusions.html", "secret-santa-generator-without-email.html", "secret-santa-generator.html",
     "secret-santa-name-picker.html", "secret-snowflake-generator.html", "virtual-secret-santa.html"];
-  check("all 16 variant draw surfaces load variant-draw.js (versioned ?v=tm7 since the finality warning, SPEC-SS-FINALITY-01)",
-    variantPages.every(f => fs.readFileSync(new URL("../site/" + f, import.meta.url), "utf8").includes('src="/variant-draw.js?v=tm7"')));
+  check("all 16 variant draw surfaces load variant-draw.js (versioned ?v=tm8 since the finality warning, SPEC-SS-FINALITY-01)",
+    variantPages.every(f => fs.readFileSync(new URL("../site/" + f, import.meta.url), "utf8").includes('src="/variant-draw.js?v=tm8"')));
   const idxSrc2 = fs.readFileSync(new URL("../site/index.html", import.meta.url), "utf8");
   check("homepage draw surface mounts the shared variant draw (SPEC-SS-CONVERGE-01)",
-    idxSrc2.includes('data-vdraw data-lang="en"') && idxSrc2.includes('src="/variant-draw.js?v=tm7"') &&
+    idxSrc2.includes('data-vdraw data-lang="en"') && idxSrc2.includes('src="/variant-draw.js?v=tm8"') &&
     idxSrc2.includes('href="/variant-draw.css?v=tm5"'));
   // Ask strings: keys exist in both packs with identical key sets.
   const askKeys = ["ask_words.recipient_helper", "ask_words.recipient_privacy",
@@ -1934,6 +1934,46 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
       .every((k) => esR.includes('"manage_view.' + k + '"') && ptR.includes('"manage_view.' + k + '"')));
 }
 
+// ---- Nov 30, 2026: group-name consistency (Billy's Paperclip
+// question: "if I press start draw, is the name I selected
+// actually the name recipients see?"). The stored name renders
+// byte-identical on every surface — invite, announcement,
+// envelope cover, reveal, match card, receipt, manage header —
+// because every one of them reads the same stored string
+// (rec.group / payload.g) with no per-surface transformation.
+// The one break was the CAP: core.js token hygiene, the
+// saved-record load and the setup token all enforce 40 chars,
+// but the variant module's group input allowed 60 and its
+// prefill slices agreed — a 41-60 char name drew fine for the
+// organizer, then every recipient link failed parseToken
+// ("This link does not work") and the saved kit silently
+// vanished (loadDrawRecord rejects >40). Entry now caps at 40
+// everywhere, and the variant reads strip invisibles exactly
+// like the wizard's cleanName. (The 📎 in "📎 The Paperclip
+// Antics 2026" is part of the stored name: the generator's
+// prefill prepends it via matchGroupEmoji. No surface adds or
+// strips it.)
+{
+  const vdN = fs.readFileSync(new URL("../site/variant-draw.js", import.meta.url), "utf8");
+  const helpN = fs.readFileSync(new URL("../site/helper.js", import.meta.url), "utf8");
+  check("name consistency: variant group input caps at the contract's 40",
+    vdN.includes("groupInput.maxLength = 40") && !vdN.includes("groupInput.maxLength = 60"));
+  check("name consistency: variant draw + draft reads strip invisibles like the wizard",
+    vdN.includes("var groupName = CORE.stripInvisible(groupInput.value).trim();") &&
+    vdN.includes('group: groupAuto ? "" : CORE.stripInvisible(groupInput.value).trim(),'));
+  check("name consistency: prefill slices agree at 40 (variant + helper)",
+    vdN.includes("Array.from(p.group).slice(0, 40)") && !vdN.includes("slice(0, 60)") &&
+    helpN.includes('setup.group = (v || "").trim().slice(0, 40);'));
+  const gName = "🎉 Zebra & Sons' Antics — 2026!";
+  const tokN = CORE.makeToken({ v: 1, g: gName, b: "Under $25", you: "Ana", got: "Bo", pi: ["books"] });
+  const parsedN = CORE.parseToken(tokN);
+  check("name consistency: distinctive group name (emoji + punctuation + mixed case) survives the token round-trip verbatim",
+    !!parsedN && parsedN.g === gName && parsedN.you === "Ana" && parsedN.got === "Bo");
+  const tokLong = CORE.makeToken({ v: 1, g: gName + " plus ten more chars", b: "Under $25", you: "Ana", got: "Bo", pi: ["books"] });
+  check("name consistency: an over-cap group name is exactly what parseToken rejects (the dead-link mechanism, now unreachable from the form)",
+    CORE.parseToken(tokLong) === null);
+}
+
 // 25. Group name generator (SPEC-SS-GROUPNAME-01, Nov 23, 2026,
 //     Billy's "Ship it"): the shared form's group name field
 //     arrives prefilled with a generated name and carries a
@@ -1969,7 +2009,7 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
     vdG.includes("groupInput.value = genGroupNameFirst();") &&
     vdG.includes("var groupAuto = true;"));
   check("groupname: a generator-owned value is not draft content and the bridge can land over it",
-    vdG.includes('group: groupAuto ? "" : groupInput.value.trim()') &&
+    vdG.includes('group: groupAuto ? "" : CORE.stripInvisible(groupInput.value).trim()') &&
     vdG.includes("(p.groupForce || !groupInput.value || groupAuto)"));
   check("groupname: shuffle fires a counts-only event — the name never rides it",
     vdG.includes('track("group_name_shuffled", { tool: "secret-santa" })'));

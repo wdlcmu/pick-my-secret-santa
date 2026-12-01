@@ -792,7 +792,7 @@
 
   var groupInput = el("input", "vd-input");
   groupInput.type = "text";
-  groupInput.maxLength = 60;
+  groupInput.maxLength = 40;
   groupInput.placeholder = S.groupPh;
   var gl = el("label", "vd-label", S.groupLabel);
   gl.htmlFor = "vd-group-" + (mount.id || "tool");
@@ -1395,7 +1395,7 @@
       // SPEC-SS-GROUPNAME-01: a generator-owned value is a
       // suggestion, not draft content — the store keeps only
       // what the organizer put in themselves.
-      group: groupAuto ? "" : groupInput.value.trim(),
+      group: groupAuto ? "" : CORE.stripInvisible(groupInput.value).trim(),
       me: meMarkedName(),
       band: band,
       free: bandFree,
@@ -2342,7 +2342,7 @@
     // line changes nothing: `band` stays the tapped chip's band.
     if (budgetFree) band = CORE.resolveFreeBand(budgetFree);
     var bandLabel = BANDS.filter(function (b) { return b.id === band; })[0].label;
-    var groupName = groupInput.value.trim();
+    var groupName = CORE.stripInvisible(groupInput.value).trim();
     var orgName = meMarkedName();
     // SPEC-SS-DEAL-01 (Nov 22, 2026): the picks are dealt across
     // the whole draw (CORE.dealDrawPicks) — no idea repeats in
@@ -2483,7 +2483,7 @@
       prefillNote.hidden = false;
     }
     if (typeof p.group === "string" && p.group && (p.groupForce || !groupInput.value || groupAuto)) {
-      groupInput.value = Array.from(p.group).slice(0, 60).join("");
+      groupInput.value = Array.from(p.group).slice(0, 40).join("");
       groupInput.dispatchEvent(new Event("input", { bubbles: true }));
     }
     if (typeof p.bf === "string" && p.bf) {
