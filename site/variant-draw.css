@@ -426,6 +426,35 @@
   .slips-phead{line-height:1.3}
 }
 
+/* SPEC-SS-ONESCREEN-01 (Dec 5, 2026, Billy's dogfood): on a
+   phone the whole draw card — heading through the Draw button
+   and its storage note — fits ONE screen in the default 4-row
+   state, no scrolling to reach Draw. Density only: tighter
+   rhythm, controls settle at the 44px floor, input line-height
+   stops inflating the rows. Nothing removed, no copy change;
+   desktop keeps the roomier rhythm above. The group-name hint
+   line is gone at every width (see variant-draw.js). */
+@media (max-width:640px){
+  .vd-card{padding:14px 14px 12px}
+  .vd-h{font-size:20px;line-height:1.2;margin-bottom:4px}
+  .vd-sub{font-size:15px;line-height:1.4;margin-bottom:8px}
+  .vd-label{margin-top:10px;margin-bottom:5px}
+  .vd-card .vd-input,.vd-card .vd-select{min-height:44px;padding-top:9px;padding-bottom:9px;line-height:1.25}
+  .vd-card .vd-groupwrap .vd-input{padding-right:54px}
+  .vd-shuffle{width:44px;height:44px}
+  .vd-person{margin-bottom:5px}
+  .vd-me{min-height:44px;padding:8px 10px}
+  .vd-remove{width:44px;min-height:44px}
+  .vd-add{min-height:44px;padding:8px 14px}
+  .vd-pastebtn{margin-top:4px}
+  .vd-chips{gap:6px}
+  .vd-chips .vd-chip{height:44px}
+  .vd-chip{min-height:44px}
+  .vd-pairs{margin-top:10px;padding-top:4px}
+  .vd-draw{margin-top:12px;min-height:52px;padding:12px 20px}
+  .vd-note{margin-top:8px}
+}
+
 /* Phone landscape (Nov 21, 2026, friend-visit fix): name rows and
    kit link cards use the extra width in two columns wherever the
    form itself is wide enough — auto-fit keeps a narrow setting (a

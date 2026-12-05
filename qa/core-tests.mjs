@@ -326,12 +326,12 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
     "secret-santa-for-remote-teams.html", "secret-santa-generator-for-classroom.html", "secret-santa-generator-no-sign-up.html",
     "secret-santa-generator-with-exclusions.html", "secret-santa-generator-without-email.html", "secret-santa-generator.html",
     "secret-santa-name-picker.html", "secret-snowflake-generator.html", "virtual-secret-santa.html"];
-  check("all 16 variant draw surfaces load variant-draw.js (versioned ?v=tm9 since the finality warning, SPEC-SS-FINALITY-01)",
-    variantPages.every(f => fs.readFileSync(new URL("../site/" + f, import.meta.url), "utf8").includes('src="/variant-draw.js?v=tm9"')));
+  check("all 16 variant draw surfaces load variant-draw.js (versioned ?v=tm10 since the one-screen form, SPEC-SS-ONESCREEN-01)",
+    variantPages.every(f => fs.readFileSync(new URL("../site/" + f, import.meta.url), "utf8").includes('src="/variant-draw.js?v=tm10"')));
   const idxSrc2 = fs.readFileSync(new URL("../site/index.html", import.meta.url), "utf8");
   check("homepage draw surface mounts the shared variant draw (SPEC-SS-CONVERGE-01)",
-    idxSrc2.includes('data-vdraw data-lang="en"') && idxSrc2.includes('src="/variant-draw.js?v=tm9"') &&
-    idxSrc2.includes('href="/variant-draw.css?v=tm5"'));
+    idxSrc2.includes('data-vdraw data-lang="en"') && idxSrc2.includes('src="/variant-draw.js?v=tm10"') &&
+    idxSrc2.includes('href="/variant-draw.css?v=tm6"'));
   // Ask strings: keys exist in both packs with identical key sets.
   const askKeys = ["ask_words.recipient_helper", "ask_words.recipient_privacy",
     "ask_words.chip_grill", "ask_words.chip_trails", "ask_words.chip_chair"];
@@ -2556,11 +2556,11 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
       for (let i = 0; i < 3000; i++) { if (pict3.test(M.next(null))) emojiN++; else plain++; }
       return plain > 100 && emojiN > 900;
     }));
-  check("33 hint: all three packs carry the group-name hint, rendered muted under the field",
+  check("33 hint: packs still carry the group-name hint strings, but the line is NOT rendered (retired by SPEC-SS-ONESCREEN-01, Dec 5, 2026 — the one-screen form has no room for it and the label + prefilled name already say it)",
     vd3.includes('groupHint: "Use your family, team, or company name, or keep the fun one we picked."') &&
     vd3.includes('groupHint: "Usa el nombre de tu familia, equipo o empresa, o quédate con el divertido que elegimos."') &&
     vd3.includes('groupHint: "Use o nome da sua família, equipe ou empresa, ou fique com o divertido que escolhemos."') &&
-    vd3.includes('form.appendChild(el("p", "vd-grouphint", S.groupHint));') &&
+    !vd3.includes('form.appendChild(el("p", "vd-grouphint", S.groupHint));') &&
     vdCss3.includes(".vd-grouphint{font-size:15px;color:var(--muted,#5c6650)"));
 }
 
@@ -2666,13 +2666,13 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
   check("35: strip + still styles exist in variant-draw.css",
     vdCss35.includes('.vd-restore{') && vdCss35.includes('.vd-still{') &&
     vdCss35.includes('.vd-restore-hide{'));
-  check("35: all 16 variant surfaces carry the tm5 stylesheet pin too",
+  check("35: all 16 variant surfaces carry the tm6 stylesheet pin too",
     ["amigo-invisible.html", "amigo-secreto-online.html", "amigo-secreto-sin-correo.html",
      "amigo-secreto.html", "draw-names-online.html", "gift-exchange-name-draw.html", "kris-kringle-generator.html",
      "secret-santa-for-remote-teams.html", "secret-santa-generator-for-classroom.html", "secret-santa-generator-no-sign-up.html",
      "secret-santa-generator-with-exclusions.html", "secret-santa-generator-without-email.html", "secret-santa-generator.html",
      "secret-santa-name-picker.html", "secret-snowflake-generator.html", "virtual-secret-santa.html"]
-      .every(f => fs.readFileSync(new URL("../site/" + f, import.meta.url), "utf8").includes('href="/variant-draw.css?v=tm5"')));
+      .every(f => fs.readFileSync(new URL("../site/" + f, import.meta.url), "utf8").includes('href="/variant-draw.css?v=tm6"')));
 }
 
 
@@ -2806,6 +2806,25 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
     vd38.includes('track("redraw_warning_proceeded"'));
   check("38: warning styles exist in variant-draw.css",
     vdCss38.includes(".vd-finality{") && vdCss38.includes(".vd-finality-line{"));
+}
+
+// 39. One-screen draw form (SPEC-SS-ONESCREEN-01, Dec 5, 2026,
+//     Billy's dogfood): the whole card fits one phone screen in
+//     the default 4-row state. The compact rhythm lives in one
+//     max-width:640px block; controls settle at the 44px floor
+//     there; the group-name hint line is not rendered (block 33
+//     carries the string-side assertion); the storage note under
+//     Draw stays the claims-model sentence verbatim.
+{
+  const vd39 = fs.readFileSync(new URL("../site/variant-draw.js", import.meta.url), "utf8");
+  const vdCss39 = fs.readFileSync(new URL("../site/variant-draw.css", import.meta.url), "utf8");
+  check("39: the one-screen compact block exists, scoped to small screens",
+    vdCss39.includes("SPEC-SS-ONESCREEN-01") &&
+    vdCss39.includes("@media (max-width:640px){") &&
+    vdCss39.includes(".vd-card .vd-input,.vd-card .vd-select{min-height:44px"));
+  check("39: the storage note under Draw is the claims sentence verbatim",
+    vd39.includes('note: "Names and matches are stored on our server for the short links, in a form we can read."') &&
+    vd39.includes('form.appendChild(el("p", "vd-note", S.note));'));
 }
 
 console.log(`\ncore tests: ${pass} passed, ${fail} failed`);

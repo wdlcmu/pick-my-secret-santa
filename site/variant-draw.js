@@ -822,11 +822,12 @@
   shuffleBtn.title = S.groupShuffleAria;
   groupWrap.appendChild(shuffleBtn);
   form.appendChild(groupWrap);
-  /* SPEC-SS-GROUPNAME-03: one muted hint line under the group
-     field — the name can be the organizer's own (family, team,
-     company) or the fun one we picked. No new tap targets; the
-     field stays optional and prefilled. */
-  form.appendChild(el("p", "vd-grouphint", S.groupHint));
+  /* SPEC-SS-GROUPNAME-03's hint line under the group field is
+     RETIRED (SPEC-SS-ONESCREEN-01, Dec 5, 2026, Billy's dogfood):
+     the label, the prefilled fun name and the dice already say
+     what the hint said, and the line cost ~50px the one-screen
+     form does not have. The groupHint pack strings stay in the
+     packs, unused, like other retired strings. */
   groupInput.value = genGroupNameFirst();
   groupInput.addEventListener("input", function () {
     groupAuto = false;
