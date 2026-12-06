@@ -920,6 +920,86 @@ localStorage.setItem("fleet_ft2",JSON.stringify(ft));
     #revealCard>.giftcard{padding:20px}
     #revealCard>.giftcard h3{font-size:24px}
   }
+  /* SPEC-SS-SURFACE-01 (Dec 6, 2026, Billy: "double down on getting
+     surfaced"): the Dec 5 visual audit found the sample draw sliced
+     at the fold on phones and the recipient reveal moment shown
+     nowhere on the page. Three moves: (1) the language entry points
+     (.langrow) move out of the hero to directly under the sample
+     card, so the hero stack stops pushing the proof down; (2) a
+     static glimpse (.sampleglimpse) inside the sample card shows
+     one sample link already opened — the recipient card's own
+     components (personhero, budget chip, gift card) carrying the
+     same seed-7 sample the peek opens to (Maya drew Tom, gift
+     idea 1 of 6), labeled an example preview in the peek's own
+     words; the tap-to-open peek below is unchanged; (3) on
+     portrait phones the hero and the sample card compress (the
+     media block at the end) so the identity line, the complete
+     sample and the glimpse share the first screen, with the draw
+     card's start as high as the stack allows. */
+  .langrow{text-align:center;margin-top:14px}
+  .langrow p{margin:0}
+  .langrow p + p{margin-top:2px}
+  .sampleglimpse{border-top:2px dashed var(--line);margin-top:12px;padding-top:10px}
+  .glimpsegrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}
+  .sampleglimpse .personhero{margin:0;max-width:none;padding:12px 10px 10px}
+  .sampleglimpse .personhero .samplematch{font-size:30px}
+  .sampleglimpse .budgetchip{font-size:13px;padding:5px 11px;margin-top:6px}
+  .sampleglimpse .giftcard{margin-top:0;padding:12px}
+  .sampleglimpse .giftcard .cat{margin-bottom:6px}
+  .sampleglimpse .giftcard h3{font-size:17px;margin-bottom:6px}
+  .sampleglimpse .giftcard .hint{margin:6px 0 0}
+  /* SPEC-SS-SURFACE-01, portrait phones: compress, never cut.
+     Every control keeps its size floor (the countdown keeps its
+     11px unit labels, the sample links their 44px); only the
+     scene, type scale, padding and margins give. The two sample
+     actions share one row so the card's own start action stays
+     with its proof. Landscape phones keep their own composition
+     above; desktop keeps the two-column grid. */
+  @media (max-width:640px) and (orientation:portrait){
+    .hero{padding-top:2px}
+    .hero .scene{width:52px}
+    h1{font-size:27px;margin:4px 0 6px}
+    .claimstrip{font-size:13.5px;line-height:1.45;margin-bottom:6px}
+    .cdx{margin-bottom:4px}
+    .cdx-main{padding:.4rem .6rem}
+    .cdx-digits{gap:.55rem;margin-bottom:.15rem}
+    .cdx-cell b{font-size:1.3rem}
+    .cdx-cell i{margin-top:.18rem}
+    .cta{padding:12px 24px;min-height:50px;font-size:18px}
+    .block.samplecard{padding:10px 14px 12px;margin-top:2px}
+    .samplecard h2{font-size:19px;margin-bottom:2px}
+    .samplecard .sampleintro{font-size:15px}
+    .samplelist{margin:6px 0 2px}
+    .samplelist li{padding:0}
+    .sampleglimpse{margin-top:8px;padding-top:8px}
+    .glimpsegrid{grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr)}
+    .sampleglimpse .peeklab{font-size:12px;margin-bottom:6px}
+    .sampleglimpse .personhero{padding:10px 6px 8px}
+    .sampleglimpse .personhero .samplematch{font-size:24px}
+    .sampleglimpse .budgetchip{font-size:12px;padding:4px 9px;margin-top:5px}
+    .sampleglimpse .giftcard{padding:10px}
+    .sampleglimpse .giftcard h3{font-size:16px}
+    .sampleactions{display:flex;gap:8px;margin-top:8px}
+    .sampleactions .samplego{flex:0.8 1 0;width:auto;margin-top:0}
+    .sampleactions .sampledraft{flex:1.5 1 0;width:auto;margin-top:0;min-height:48px;font-size:15px;padding:10px 8px}
+    .samplecard .hint{font-size:13px;margin-top:6px}
+  }
+  /* SPEC-SS-SURFACE-01, desktop: the language row runs on one line
+     under the hero/sample row, and the glimpse trims a few px, so
+     the draw card's heading stays on the first screen it had. */
+  @media (min-width:1024px){
+    .langrow{display:flex;justify-content:center;align-items:center;gap:2px 12px;flex-wrap:wrap;margin-top:10px}
+    .langrow p + p{margin-top:0}
+    .langrow a{font-size:14.5px}
+    .sampleglimpse{margin-top:10px}
+    .sampleglimpse .personhero{padding:10px}
+    .sampleglimpse .personhero .samplematch{font-size:26px}
+    .sampleglimpse .giftcard{padding:10px 12px}
+    .sampleglimpse .giftcard h3{font-size:16px}
+    .sampleactions{display:flex;gap:10px}
+    .sampleactions .samplego{flex:1 1 0;width:auto}
+    .sampleactions .sampledraft{flex:1.4 1 0;width:auto}
+  }
 </style>
 <link rel="stylesheet" href="/variant-draw.css?v=tm7">
 <link rel="stylesheet" href="/helper.css">
@@ -973,15 +1053,11 @@ localStorage.setItem("fleet_ft2",JSON.stringify(ft));
         </a>
       </div>
       <a class="cta" href="#tool" id="startBtn">Start your free draw</a>
-      <!-- SPEC-SS-COLDQA-06: the Spanish draw exists at /amigo-secreto but
-           the homepage never pointed to it. One plain entry point. -->
-      <p style="margin:10px 0 0"><a href="/amigo-secreto" style="display:inline-flex;align-items:center;min-height:44px;padding:6px 2px">¿Amigo secreto? Haz el sorteo en español</a></p>
-      <p style="margin:2px 0 0"><a href="/amigo-secreto-online" style="display:inline-flex;align-items:center;min-height:44px;padding:6px 2px">Amigo secreto? Faça o sorteio em português</a></p>
     </div>
 
     <section class="block samplecard" aria-label="A sample draw" data-fyg-watch>
       <h2>Try a sample draw</h2>
-      <p>Four friends in. Four private links out.</p>
+      <p class="sampleintro">Four friends in. Four private links out.</p>
       <!-- SPEC-SS-AUTOPLAY-01 (Nov 17, 2026): the list sits
            directly under the intro lines, above the buttons, so
            the playing sample is on the first screen; the buttons
@@ -992,6 +1068,28 @@ localStorage.setItem("fleet_ft2",JSON.stringify(ft));
         <li class="locked"><strong class="sname">Priya</strong><span class="sstatus" hidden>Private link ready</span><button type="button" class="slink" data-giver="2" aria-controls="samplePeek">Priya&rsquo;s private link</button></li>
         <li class="locked"><strong class="sname">Sam</strong><span class="sstatus" hidden>Private link ready</span><button type="button" class="slink" data-giver="3" aria-controls="samplePeek">Sam&rsquo;s private link</button></li>
       </ul>
+      <!-- SPEC-SS-SURFACE-01 (Dec 6, 2026): the reveal moment,
+           shown, not described. A static glimpse of one sample
+           link already opened, built from the recipient card's
+           own components and carrying the same seed-7 sample the
+           peek below opens to (Maya drew Tom; this is gift idea
+           1 of 6 in her link), labeled an example preview in the
+           peek's own words. The tap-to-open peek is unchanged. -->
+      <div class="sampleglimpse" aria-label="Example preview: inside Maya's link">
+        <p class="peeklab">Example preview: inside Maya's link</p>
+        <div class="glimpsegrid">
+          <div class="personhero">
+            <p style="margin:0" id="glimpseHi">Hi Maya. You got:</p>
+            <div class="samplematch" id="glimpseMatch">Tom</div>
+            <span class="budgetchip">Budget: $25-$50</span>
+          </div>
+          <div class="giftcard">
+            <span class="cat" id="glimpseGiftCat">Outdoors</span>
+            <h3 id="glimpseGiftName">Insulated steel water bottle, 32 oz</h3>
+            <p class="hint">Gift idea 1 of 6.</p>
+          </div>
+        </div>
+      </div>
       <!-- SPEC-SS-COLDQA1104-06 (Nov 4, 2026): the sample ships PRE-RUN so the
            concrete example is on screen one with zero taps. The revealed state
            below is a real run of this site's own engine (SS_CORE.drawGroup +
@@ -1004,6 +1102,10 @@ localStorage.setItem("fleet_ft2",JSON.stringify(ft));
            "Open Maya's sample link" button); the
            pre-run match/card below are still the real seed-7 output,
            they are just not visible until that tap. -->
+      <!-- SPEC-SS-SURFACE-01: the two actions share a wrapper so
+           portrait phones can run them on one row (see the media
+           block); stacked everywhere else, exactly as before. -->
+      <div class="sampleactions">
       <button class="samplego" id="sampleRun" type="button">Run it again</button>
       <!-- SPEC-FUNNEL-SS-1 (Nov 5, 2026): one tap from the sample to
            a real, editable draft — the funnel study's fix for the
@@ -1013,6 +1115,7 @@ localStorage.setItem("fleet_ft2",JSON.stringify(ft));
            app.js fills the draw form with these four names as a
            draft; nothing is drawn until the organizer taps Draw. -->
       <button class="sampledraft" id="sampleStart" type="button">Start from the sample</button>
+      </div>
       <p class="hint">Tap a name to make it yours. Nothing is drawn until you say so.</p>
             <p class="hint" id="sampleOpenHint">This is a sample. Nothing here is a real link.</p>
       <!-- SPEC-SS-SAMPLEFIX-01 (Nov 13, 2026): the peek now mirrors the
@@ -1074,6 +1177,17 @@ localStorage.setItem("fleet_ft2",JSON.stringify(ft));
         <p class="hint" style="margin-top:14px">Each private link shows one person's match. Anyone with that link can open it, so share it privately.</p>
       </div>
     </section>
+
+    <!-- SPEC-SS-COLDQA-06: the Spanish draw exists at /amigo-secreto but
+         the homepage never pointed to it. One plain entry point.
+         SPEC-SS-SURFACE-01 (Dec 6, 2026): the two entry points move
+         from the hero to directly under the sample card, so the hero
+         stack stops pushing the sample off the first screen; they
+         stay one short scroll from the top of the page. -->
+    <div class="langrow">
+      <p><a href="/amigo-secreto" style="display:inline-flex;align-items:center;min-height:44px;padding:6px 2px">¿Amigo secreto? Haz el sorteo en español</a></p>
+      <p><a href="/amigo-secreto-online" style="display:inline-flex;align-items:center;min-height:44px;padding:6px 2px">Amigo secreto? Faça o sorteio em português</a></p>
+    </div>
 
     <section class="block" id="returnHook" hidden aria-label="Welcome back">
       <h2>Welcome back.</h2>
@@ -2899,6 +3013,32 @@ window.FLEET_CFG = {
     }
     peekGiver = giver;
   }
+  /* SPEC-SS-SURFACE-01 (Dec 6, 2026): the glimpse under the
+     sample list shows giver 0's link already opened. It is
+     filled from the same run data as the peek — the shipped
+     markup is the seed-7 run (the boot curAssignment), and
+     finish() refills it after every run, so the example on
+     the page is always the current sample's real reveal for
+     Maya, never a stale paste. Giver 0 keeps fillPeek's exact
+     formula (rng(seed + 7)). */
+  function fillGlimpse() {
+    if (!curAssignment) return;
+    var receiver = curAssignment[0];
+    var hi = document.getElementById("glimpseHi");
+    if (hi) hi.textContent = L("Hi " + NAMES[0] + ". You got:",
+      "Hola, " + NAMES[0] + ". Te tocó:", "Oi, " + NAMES[0] + ". Você tirou:");
+    var m = document.getElementById("glimpseMatch");
+    if (m) m.textContent = NAMES[receiver];
+    var rand = window.SS_CORE.rng(curSeed + 7);
+    var picks = window.SS_CORE.pickGifts(window.SS_BANK.ideas, BAND, INTERESTS[receiver], rand, {});
+    if (picks && picks.length) {
+      var p = picks[0];
+      var c = document.getElementById("glimpseGiftCat");
+      if (c) c.textContent = p.category || "";
+      var n = document.getElementById("glimpseGiftName");
+      if (n) n.textContent = p.name || "";
+    }
+  }
   function finish(assignment, seed) {
     curAssignment = assignment;
     curSeed = seed;
@@ -2908,6 +3048,7 @@ window.FLEET_CFG = {
        The open peek belongs to that person — refill it for them
        under the new deal, never giver 0 over the top of it. */
     fillPeek(peek.hidden ? 0 : peekGiver);
+    fillGlimpse();
     btn.disabled = false;
     btn.textContent = L("Run it again", "Hacerlo otra vez", "Fazer de novo");
     running = false;

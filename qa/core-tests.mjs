@@ -2858,5 +2858,42 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
     fs.readFileSync(new URL("../site/index.html", import.meta.url), "utf8").includes('src="/variant-draw.js?v=tm11"'));
 }
 
+// 41. Mobile surfacing (SPEC-SS-SURFACE-01, Dec 6, 2026, Billy:
+//     "double down on getting surfaced"): the Dec 5 visual audit
+//     found the sample draw sliced at the fold on phones and the
+//     recipient reveal moment shown nowhere. Guards: the glimpse
+//     exists inside the homepage sample card between the list and
+//     the actions, built from the recipient card's own components
+//     and carrying the seed-7 sample the peek opens to;
+//     fillGlimpse refills it from the same run data in finish();
+//     the language entry points live in .langrow under the sample
+//     card, not in the hero; the portrait compression block and
+//     the desktop language-row rule exist; the two sample actions
+//     share the .sampleactions wrapper.
+{
+  const idx40 = fs.readFileSync(new URL("../site/index.html", import.meta.url), "utf8");
+  check("41: the glimpse sits inside the sample card, after the list, before the actions",
+    idx40.includes('class="sampleglimpse"') &&
+    idx40.indexOf('class="sampleglimpse"') > idx40.indexOf('class="samplelist"') &&
+    idx40.indexOf('class="sampleglimpse"') < idx40.indexOf('class="sampleactions"'));
+  check("41: the glimpse wears the recipient card's components with the seed-7 sample",
+    idx40.includes('id="glimpseMatch">Tom<') &&
+    idx40.includes('id="glimpseGiftName">Insulated steel water bottle, 32 oz<') &&
+    idx40.includes('<span class="budgetchip">Budget: $25-$50</span>') &&
+    idx40.includes("Example preview: inside Maya's link"));
+  check("41: fillGlimpse refills the glimpse from the run data in finish()",
+    idx40.includes("function fillGlimpse()") &&
+    idx40.includes("fillPeek(peek.hidden ? 0 : peekGiver);\n    fillGlimpse();"));
+  check("41: the language entry points live under the sample card, not in the hero",
+    idx40.includes('class="langrow"') &&
+    idx40.indexOf('class="langrow"') > idx40.indexOf('block samplecard') &&
+    !idx40.slice(idx40.indexOf('<div class="hero">'), idx40.indexOf('block samplecard')).includes('href="/amigo-secreto"'));
+  check("41: portrait compression + desktop row rules exist",
+    idx40.includes("@media (max-width:640px) and (orientation:portrait)") &&
+    idx40.includes(".sampleactions{display:flex;gap:8px;margin-top:8px}") &&
+    idx40.includes(".langrow{display:flex;justify-content:center;align-items:center;gap:2px 12px;flex-wrap:wrap;margin-top:10px}"));
+}
+
+
 console.log(`\ncore tests: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
