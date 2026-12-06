@@ -326,12 +326,12 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
     "secret-santa-for-remote-teams.html", "secret-santa-generator-for-classroom.html", "secret-santa-generator-no-sign-up.html",
     "secret-santa-generator-with-exclusions.html", "secret-santa-generator-without-email.html", "secret-santa-generator.html",
     "secret-santa-name-picker.html", "secret-snowflake-generator.html", "virtual-secret-santa.html"];
-  check("all 16 variant draw surfaces load variant-draw.js (versioned ?v=tm10 since the one-screen form, SPEC-SS-ONESCREEN-01)",
-    variantPages.every(f => fs.readFileSync(new URL("../site/" + f, import.meta.url), "utf8").includes('src="/variant-draw.js?v=tm10"')));
+  check("all 16 variant draw surfaces load variant-draw.js (versioned ?v=tm11 since the Dec 6 form spec, SPEC-SS-GROUPHINT-02)",
+    variantPages.every(f => fs.readFileSync(new URL("../site/" + f, import.meta.url), "utf8").includes('src="/variant-draw.js?v=tm11"')));
   const idxSrc2 = fs.readFileSync(new URL("../site/index.html", import.meta.url), "utf8");
   check("homepage draw surface mounts the shared variant draw (SPEC-SS-CONVERGE-01)",
-    idxSrc2.includes('data-vdraw data-lang="en"') && idxSrc2.includes('src="/variant-draw.js?v=tm10"') &&
-    idxSrc2.includes('href="/variant-draw.css?v=tm6"'));
+    idxSrc2.includes('data-vdraw data-lang="en"') && idxSrc2.includes('src="/variant-draw.js?v=tm11"') &&
+    idxSrc2.includes('href="/variant-draw.css?v=tm7"'));
   // Ask strings: keys exist in both packs with identical key sets.
   const askKeys = ["ask_words.recipient_helper", "ask_words.recipient_privacy",
     "ask_words.chip_grill", "ask_words.chip_trails", "ask_words.chip_chair"];
@@ -2556,11 +2556,11 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
       for (let i = 0; i < 3000; i++) { if (pict3.test(M.next(null))) emojiN++; else plain++; }
       return plain > 100 && emojiN > 900;
     }));
-  check("33 hint: packs still carry the group-name hint strings, but the line is NOT rendered (retired by SPEC-SS-ONESCREEN-01, Dec 5, 2026 — the one-screen form has no room for it and the label + prefilled name already say it)",
-    vd3.includes('groupHint: "Use your family, team, or company name, or keep the fun one we picked."') &&
-    vd3.includes('groupHint: "Usa el nombre de tu familia, equipo o empresa, o quédate con el divertido que elegimos."') &&
-    vd3.includes('groupHint: "Use o nome da sua família, equipe ou empresa, ou fique com o divertido que escolhemos."') &&
-    !vd3.includes('form.appendChild(el("p", "vd-grouphint", S.groupHint));') &&
+  check("33 hint: the group-name hint line RENDERS under the group field in all three packs (restored by SPEC-SS-GROUPHINT-02, Dec 6, 2026 — Billy circled the field and asked for the guidance back; the Dec 5 retirement is reversed)",
+    vd3.includes('groupHint: "Your family, team, or company name — or keep the fun one we picked."') &&
+    vd3.includes('groupHint: "El nombre de tu familia, equipo o empresa — o quédate con el divertido que elegimos."') &&
+    vd3.includes('groupHint: "O nome da sua família, equipe ou empresa — ou fique com o divertido que escolhemos."') &&
+    vd3.includes('form.appendChild(el("p", "vd-grouphint", S.groupHint));') &&
     vdCss3.includes(".vd-grouphint{font-size:15px;color:var(--muted,#5c6650)"));
 }
 
@@ -2568,7 +2568,9 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
 //     (Nov 24, 2026, Billy's dogfood + Copilot pass): the group-name
 //     hint grows to 15px; the paste placeholders say lines OR commas
 //     (the parser already split on both); the paste button and panel
-//     move above the name rows; the two money pages gain one
+//     move above the name rows (REVERSED Dec 6, 2026 — they sit
+//     below the rows again, see the paste check in this block and
+//     block 40); the two money pages gain one
 //     quotable how-it-works Q as the FIRST FAQ schema item, storage
 //     sentence included; and the shared claim strip gains the
 //     private-link checkmark in all three languages.
@@ -2581,9 +2583,11 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
     vd34.includes('pastePh: "Paste the names here, one on each line or separated by commas"') &&
     vd34.includes('pastePh: "Pega los nombres aquí, uno por línea o separados por comas"') &&
     vd34.includes('pastePh: "Cole os nomes aqui, um por linha ou separados por vírgulas"'));
-  check("34 paste: button and panel insert before the people rows, add-person stays after",
-    vd34.includes("form.insertBefore(pasteBtn, peopleBox);") &&
-    vd34.includes("form.insertBefore(pastePanel, peopleBox);") &&
+  check("34 paste: button and panel sit BELOW the name rows, right after add-person (SPEC-SS-PASTEBELOW-01, Dec 6, 2026 — Billy's annotated screenshot reversed the Nov 24 above-rows placement: typing first, paste underneath)",
+    vd34.includes("form.insertBefore(pasteBtn, addBtn.nextSibling);") &&
+    vd34.includes("form.insertBefore(pastePanel, pasteBtn.nextSibling);") &&
+    !vd34.includes("form.insertBefore(pasteBtn, peopleBox);") &&
+    !vd34.includes("form.insertBefore(pastePanel, peopleBox);") &&
     vd34.includes("form.appendChild(addBtn);") &&
     vd34.includes("form.appendChild(peopleBox);"));
   const ANS34 = "One person adds the names and runs the draw. Each person then gets a private link that shows only their own match, so the organizer can join the draw without seeing anyone's match. There is no sign-up and no email from anyone. To make the private links work, the names and matches are stored on our server, in a form we can read. Each short link deletes itself after 13 months.";
@@ -2666,13 +2670,13 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
   check("35: strip + still styles exist in variant-draw.css",
     vdCss35.includes('.vd-restore{') && vdCss35.includes('.vd-still{') &&
     vdCss35.includes('.vd-restore-hide{'));
-  check("35: all 16 variant surfaces carry the tm6 stylesheet pin too",
+  check("35: all 16 variant surfaces carry the tm7 stylesheet pin too",
     ["amigo-invisible.html", "amigo-secreto-online.html", "amigo-secreto-sin-correo.html",
      "amigo-secreto.html", "draw-names-online.html", "gift-exchange-name-draw.html", "kris-kringle-generator.html",
      "secret-santa-for-remote-teams.html", "secret-santa-generator-for-classroom.html", "secret-santa-generator-no-sign-up.html",
      "secret-santa-generator-with-exclusions.html", "secret-santa-generator-without-email.html", "secret-santa-generator.html",
      "secret-santa-name-picker.html", "secret-snowflake-generator.html", "virtual-secret-santa.html"]
-      .every(f => fs.readFileSync(new URL("../site/" + f, import.meta.url), "utf8").includes('href="/variant-draw.css?v=tm6"')));
+      .every(f => fs.readFileSync(new URL("../site/" + f, import.meta.url), "utf8").includes('href="/variant-draw.css?v=tm7"')));
 }
 
 
@@ -2810,11 +2814,13 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
 
 // 39. One-screen draw form (SPEC-SS-ONESCREEN-01, Dec 5, 2026,
 //     Billy's dogfood): the whole card fits one phone screen in
-//     the default 4-row state. The compact rhythm lives in one
+//     the default state (4 rows then; 3 since SPEC-SS-ROWS3-01,
+//     Dec 6, 2026). The compact rhythm lives in one
 //     max-width:640px block; controls settle at the 44px floor
-//     there; the group-name hint line is not rendered (block 33
-//     carries the string-side assertion); the storage note under
-//     Draw stays the claims-model sentence verbatim.
+//     there; the group-name hint line renders again since
+//     SPEC-SS-GROUPHINT-02 (block 33 carries the assertion);
+//     the storage note under Draw stays the claims-model
+//     sentence verbatim.
 {
   const vd39 = fs.readFileSync(new URL("../site/variant-draw.js", import.meta.url), "utf8");
   const vdCss39 = fs.readFileSync(new URL("../site/variant-draw.css", import.meta.url), "utf8");
@@ -2825,6 +2831,31 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
   check("39: the storage note under Draw is the claims sentence verbatim",
     vd39.includes('note: "Names and matches are stored on our server for the short links, in a form we can read."') &&
     vd39.includes('form.appendChild(el("p", "vd-note", S.note));'));
+}
+
+// 40. Dec 6 form spec (Billy's annotated screenshot, Dec 6, 2026):
+//     the group-name hint is back in compact form
+//     (SPEC-SS-GROUPHINT-02, block 33 carries the string/render
+//     assertions), a fresh form opens with exactly 3 empty name
+//     rows (SPEC-SS-ROWS3-01 — init and Start-fresh alike), and
+//     Paste a list of names sits below the rows next to
+//     + Add a person (SPEC-SS-PASTEBELOW-01, block 34 carries
+//     the placement assertions). The one-screen bar is
+//     re-verified rendered with all three in place; the saved-
+//     roster restore still grows rows to match the record.
+{
+  const vd40 = fs.readFileSync(new URL("../site/variant-draw.js", import.meta.url), "utf8");
+  const vdCss40 = fs.readFileSync(new URL("../site/variant-draw.css", import.meta.url), "utf8");
+  check("40 rows: fresh form and Start-fresh both seed exactly 3 rows, never 4",
+    (vd40.match(/for \(var i = 0; i < 3; i\+\+\) addRow\(\);/g) || []).length === 2 &&
+    !vd40.includes("for (var i = 0; i < 4; i++) addRow();"));
+  check("40 rows: the saved-roster restore still grows rows to match the record",
+    vd40.includes("while (peopleBox.children.length < clean.length) addRow();"));
+  check("40 hint: the compact block carries the tightened hint rule (13px on phones)",
+    vdCss40.includes(".vd-grouphint{font-size:13px;line-height:1.35;margin-top:4px}"));
+  check("40 pins: the Dec 6 form ships as css tm7 / js tm11 on the homepage too",
+    fs.readFileSync(new URL("../site/index.html", import.meta.url), "utf8").includes('href="/variant-draw.css?v=tm7"') &&
+    fs.readFileSync(new URL("../site/index.html", import.meta.url), "utf8").includes('src="/variant-draw.js?v=tm11"'));
 }
 
 console.log(`\ncore tests: ${pass} passed, ${fail} failed`);

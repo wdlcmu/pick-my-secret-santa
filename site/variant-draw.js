@@ -76,7 +76,7 @@
     groupLabel: "Nome do grupo (opcional)",
     groupPh: "Ex.: Escritório 2026",
     groupShuffleAria: "Gerar outro nome de grupo",
-    groupHint: "Use o nome da sua família, equipe ou empresa, ou fique com o divertido que escolhemos.",
+    groupHint: "O nome da sua família, equipe ou empresa — ou fique com o divertido que escolhemos.",
     meBtn: "Sou eu",
     dupeFlag: function (n) { return "Duas pessoas se chamam " + n + ". Adicione uma inicial do sobrenome para que os links privados não se confundam."; },
     yoursMark: "Este é o seu link",
@@ -183,7 +183,7 @@
     groupLabel: "Nombre del grupo (opcional)",
     groupPh: "Ej.: Oficina 2026",
     groupShuffleAria: "Generar otro nombre de grupo",
-    groupHint: "Usa el nombre de tu familia, equipo o empresa, o quédate con el divertido que elegimos.",
+    groupHint: "El nombre de tu familia, equipo o empresa — o quédate con el divertido que elegimos.",
     meBtn: "Soy yo",
     dupeFlag: function (n) { return "Dos personas se llaman " + n + ". Agrega una inicial del apellido para que sus enlaces privados no se confundan."; },
     yoursMark: "Este es tu enlace",
@@ -290,7 +290,7 @@
     groupLabel: "Group name (optional)",
     groupPh: "e.g. Office party 2026",
     groupShuffleAria: "Shuffle a new group name",
-    groupHint: "Use your family, team, or company name, or keep the fun one we picked.",
+    groupHint: "Your family, team, or company name — or keep the fun one we picked.",
     meBtn: "That's me",
     dupeFlag: function (n) { return "Two people are named " + n + " \u2014 add a last initial so their private links don't get mixed up."; },
     yoursMark: "This is yours",
@@ -822,12 +822,17 @@
   shuffleBtn.title = S.groupShuffleAria;
   groupWrap.appendChild(shuffleBtn);
   form.appendChild(groupWrap);
-  /* SPEC-SS-GROUPNAME-03's hint line under the group field is
-     RETIRED (SPEC-SS-ONESCREEN-01, Dec 5, 2026, Billy's dogfood):
-     the label, the prefilled fun name and the dice already say
-     what the hint said, and the line cost ~50px the one-screen
-     form does not have. The groupHint pack strings stay in the
-     packs, unused, like other retired strings. */
+  /* SPEC-SS-GROUPHINT-02 (Dec 6, 2026, Billy's annotated
+     screenshot): the hint line under the group field is BACK.
+     SPEC-SS-ONESCREEN-01 (Dec 5) retired GROUPNAME-03's line
+     for ~50px; Billy then circled the field and asked for the
+     guidance back ("have it be your company name or
+     something"), and his ask wins over the cut. The line ships
+     in compact form — one muted line at the field, tightened
+     on phones by the ONESCREEN compact block — and the
+     one-screen fit is re-earned by the 3-row default
+     (SPEC-SS-ROWS3-01 below), never by dropping the hint. */
+  form.appendChild(el("p", "vd-grouphint", S.groupHint));
   groupInput.value = genGroupNameFirst();
   groupInput.addEventListener("input", function () {
     groupAuto = false;
@@ -956,15 +961,14 @@
      what was taken, what was skipped, what did not fit.
      Typing is untouched; the panel is closed unless asked
      for, so the fast path gains no step.
-     Placement (Nov 24, 2026): the button and the panel are
-     inserted directly under the Who is in? label, before the
-     name rows — the roster usually already exists as a list
-     in an email or a team chat before anyone starts typing,
-     so the paste door comes first. The + Add a person button
-     stays after the rows. */
+     Placement (Dec 6, 2026, SPEC-SS-PASTEBELOW-01, Billy's
+     annotated screenshot — reverses the Nov 24 placement):
+     the button and the panel sit BELOW the name rows, right
+     after + Add a person. Typing names is the first thing;
+     paste is the alternative path underneath. */
   var pasteBtn = el("button", "vd-add vd-pastebtn", S.pasteList);
   pasteBtn.type = "button";
-  form.insertBefore(pasteBtn, peopleBox);
+  form.insertBefore(pasteBtn, addBtn.nextSibling);
   var pastePanel = el("div", "vd-pastepanel");
   pastePanel.hidden = true;
   var pasteArea = el("textarea", "vd-input vd-pastearea");
@@ -983,7 +987,7 @@
   var pasteNote = el("p", "vd-pastenote");
   pasteNote.hidden = true;
   pastePanel.appendChild(pasteNote);
-  form.insertBefore(pastePanel, peopleBox);
+  form.insertBefore(pastePanel, pasteBtn.nextSibling);
   pasteBtn.addEventListener("click", function () {
     pastePanel.hidden = !pastePanel.hidden;
     if (!pastePanel.hidden) pasteArea.focus();
@@ -1286,7 +1290,14 @@
   form.appendChild(drawBtn);
   form.appendChild(el("p", "vd-note", S.note));
 
-  for (var i = 0; i < 4; i++) addRow();
+  /* SPEC-SS-ROWS3-01 (Dec 6, 2026, Billy): a fresh form opens
+     with exactly 3 empty name rows — the minimum draw — and
+     grows through + Add a person. (Was 4; his screenshot of a
+     form grown to 7 rows is what a RETURNING draft looks
+     like, not the fresh default.) Saved/restored draws keep
+     their saved roster: the restore path below still grows
+     the rows to match the record. */
+  for (var i = 0; i < 3; i++) addRow();
 
   /* SPEC-SS-DRAFT-01 (Nov 18, 2026): the in-progress draft persists
      on this device only. The returning-visitor audit found the one
@@ -1465,7 +1476,8 @@
     freeInput.value = "";
     while (peopleBox.children.length) peopleBox.removeChild(peopleBox.children[0]);
     pairs = [];
-    for (var i = 0; i < 4; i++) addRow();
+    /* A cleared form is a fresh form: 3 rows (SPEC-SS-ROWS3-01). */
+    for (var i = 0; i < 3; i++) addRow();
     paintMe();
     renderPairChips();
     details.open = false;
