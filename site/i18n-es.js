@@ -47,7 +47,7 @@ window.SS_ES = {
  "home.maker_title": "Hecho por un papá, en su tiempo libre",
  "home.maker_line": "Soy Billy, un papá en Redmond. Creé esta herramienta en mi tiempo libre, con IA.",
  "sample.title": "Prueba un sorteo de muestra",
- "sample.line": "Entran cuatro amigos. Salen cuatro enlaces privados.",
+ "sample.line": "Entran tres amigos. Salen tres enlaces privados.",
  "sample.sealed_line": "Tú también puedes organizar el sorteo y participar: tu pantalla muestra los nombres y los enlaces, nunca quién le tocó a quién.",
  "sample.run_again": "Hacerlo otra vez",
  "sample.sent_count": "{sent} de {total} enlaces enviados",
@@ -58,7 +58,7 @@ window.SS_ES = {
  "sample.hi_you_got": "Hola, {name}. Te tocó:",
  "sample.one_of_six": "Una de las seis ideas de regalo en su enlace:",
  "sample.starting_from_sample": "A partir de la muestra.",
- "sample.draft_explainer": "Estos cuatro nombres son un borrador: toca cualquier nombre y escribe encima, toca × para quitar uno, o agrega los tuyos abajo. No se sortea nada hasta que toques Sortear.",
+ "sample.draft_explainer": "Estos tres nombres son un borrador: toca cualquier nombre y escribe encima, toca × para quitar uno, o agrega los tuyos abajo. No se sortea nada hasta que toques Sortear.",
  "step1.step_label": "Paso 1 de 3",
  "step1.title_own_draw": "Haz tu propio sorteo",
  "step1.warm_prefill_note": "Nombre y presupuesto vienen del sorteo en el que estabas. Cambia lo que quieras. Nadie verá quién le tocó a quién, igual que en el tuyo.",
@@ -796,7 +796,7 @@ window.SS_ES_DOM = [
  [
   ".samplecard > p:first-of-type",
   "text",
-  "Entran cuatro amigos. Salen cuatro enlaces privados."
+  "Entran tres amigos. Salen tres enlaces privados."
  ],
 
  [

@@ -274,9 +274,9 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
   check("app.js stamps groupBody.lang from the record", appSrc.includes("groupBody.lang = rec.lang"));
   check("app.js resolves pt as a language", appSrc.includes('l === "es" || l === "pt"'));
   const idxSrc = fs.readFileSync(new URL("../site/index.html", import.meta.url), "utf8");
-  check("index loads the PT pack at rk74", idxSrc.includes("i18n-pt.js?v=rk74"));
-  check("index loads the ES pack at rk72", idxSrc.includes("i18n-es.js?v=rk72"));
-  check("index loads app.js at rk58", idxSrc.includes("app.js?v=rk58"));
+  check("index loads the PT pack at rk75", idxSrc.includes("i18n-pt.js?v=rk75"));
+  check("index loads the ES pack at rk73", idxSrc.includes("i18n-es.js?v=rk73"));
+  check("index loads app.js at rk59", idxSrc.includes("app.js?v=rk59"));
   check("index links the PT page from the homepage", idxSrc.includes('href="/amigo-secreto-online"'));
   check("index declares the pt hreflang", idxSrc.includes('hreflang="pt" href="https://pickmysecretsanta.com/amigo-secreto-online"'));
   const ptPage = fs.readFileSync(new URL("../site/amigo-secreto-online.html", import.meta.url), "utf8");
@@ -2037,7 +2037,7 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
 //     no-pairing rule are guarded.
 {
   const readPg = (f) => fs.readFileSync(new URL("../site/" + f, import.meta.url), "utf8");
-  const enNames = ["Maya", "Tom", "Priya", "Sam"];
+  const enNames = ["Maya", "Diego", "Sam"];
   const listRows = (src) => {
     const ul = src.match(/<ul class="samplelist">([\s\S]*?)<\/ul>/);
     if (!ul) return [];
@@ -2045,8 +2045,8 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
   };
   for (const pg of ["index.html", "draw-names-online.html", "secret-santa-generator.html"]) {
     const src = readPg(pg);
-    check(`samplelinks ${pg}: all four rows carry a tappable sample link`,
-      [0, 1, 2, 3].every((i) => src.includes(`class="slink" data-giver="${i}"`)) &&
+    check(`samplelinks ${pg}: all three rows carry a tappable sample link`,
+      [0, 1, 2].every((i) => src.includes(`class="slink" data-giver="${i}"`)) &&
       src.includes("SPEC-SS-SAMPLELINKS-01"));
     check(`samplelinks ${pg}: the Maya-only line is gone, the disclaimer stays`,
       !src.includes('id="sampleOpen"') && !src.includes('class="sampleopen"') &&
@@ -2059,27 +2059,27 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
       src.includes(".samplelist li .slink{") && src.includes("min-height:44px"));
     const rowsHtml = listRows(src);
     check(`samplelinks ${pg}: list rows never display a pairing`,
-      rowsHtml.length === 4 && rowsHtml.every((row, i) =>
+      rowsHtml.length === 3 && rowsHtml.every((row, i) =>
         enNames.filter((n) => row.includes(n)).length === 1 && row.includes(enNames[i])));
   }
   const landers = [
-    { pg: "amigo-secreto.html", names: ["Valentina", "Diego", "Camila", "Andrés"], label: "Enlace privado de " },
-    { pg: "amigo-secreto-online.html", names: ["Mariana", "Diego", "Camila", "André"], label: "Link privado de " },
+    { pg: "amigo-secreto.html", names: ["Valentina", "Diego", "Camila"], label: "Enlace privado de " },
+    { pg: "amigo-secreto-online.html", names: ["Mariana", "Diego", "Camila"], label: "Link privado de " },
   ];
   for (const { pg, names, label } of landers) {
     const src = readPg(pg);
-    check(`samplelinks ${pg}: all four rows carry a tappable sample link in the page language`,
-      [0, 1, 2, 3].every((i) => src.includes(`class="slink" data-giver="${i}"`)) &&
+    check(`samplelinks ${pg}: all three rows carry a tappable sample link in the page language`,
+      [0, 1, 2].every((i) => src.includes(`class="slink" data-giver="${i}"`)) &&
       names.every((n) => src.includes(label + n)) &&
       src.includes("SPEC-SS-SAMPLELINKS-01"));
     check(`samplelinks ${pg}: per-person peek table + wiring (seed-7 MATCH, fillPeek)`,
-      src.includes("var MATCH = [1, 3, 0, 2];") && src.includes("function fillPeek(giver)") &&
+      src.includes("var MATCH = [1, 2, 0];") && src.includes("function fillPeek(giver)") &&
       src.includes('id="samplePeekLab"') && src.includes('id="sampleMatch"') && src.includes('id="sampleGiftName"'));
     check(`samplelinks ${pg}: link style carries the 44px target`,
       src.includes(".samplelist li .slink{") && src.includes("min-height:44px"));
     const rowsHtml = listRows(src);
     check(`samplelinks ${pg}: list rows never display a pairing`,
-      rowsHtml.length === 4 && rowsHtml.every((row, i) =>
+      rowsHtml.length === 3 && rowsHtml.every((row, i) =>
         names.filter((n) => row.includes(n)).length === 1 && row.includes(names[i])));
   }
 }
@@ -2433,20 +2433,20 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
   check("32c each EN peek fill is parameterized by the tapped giver (greeting + match)",
     enSrc32.every((s) => s.includes("var receiver = curAssignment[giver];") &&
       s.includes('"Hi " + NAMES[giver]') && s.includes("NAMES[receiver]")));
-  const seed7 = CORE.drawGroup(4, [], 7);
-  check("32d the known dealt assignment (seed 7) is the shipped [1,3,0,2]",
-    JSON.stringify(seed7) === JSON.stringify([1, 3, 0, 2]), seed7);
-  const names32 = ["Maya", "Tom", "Priya", "Sam"];
+  const seed7 = CORE.drawGroup(3, [], 7);
+  check("32d the known dealt assignment (seed 7, 3 names) is the shipped [1,2,0]",
+    JSON.stringify(seed7) === JSON.stringify([1, 2, 0]), seed7);
+  const names32 = ["Maya", "Diego", "Sam"];
   check("32e under the known assignment every giver's reveal names that giver and only their match",
     names32.every((n, g) => seed7[g] !== g && names32[seed7[g]] !== n) &&
     JSON.stringify(names32.map((n, g) => names32[seed7[g]])) ===
-    JSON.stringify(["Tom", "Sam", "Maya", "Priya"]));
+    JSON.stringify(["Diego", "Sam", "Maya"]));
   check("32f the lander peek tables carry the same known assignment",
     ["amigo-secreto.html", "amigo-secreto-online.html"].every((f) =>
-      readSite32(f).includes("var MATCH = [1, 3, 0, 2];")));
+      readSite32(f).includes("var MATCH = [1, 2, 0];")));
   check("32g sample_start_pressed fires at the sample run's fire site on every EN page",
     enSrc32.every((s) => {
-      const demo = s.indexOf('fleetTrack("sample_demo_start", { tool: "secret-santa", demo: true, people_count: 4 });');
+      const demo = s.indexOf('fleetTrack("sample_demo_start", { tool: "secret-santa", demo: true, people_count: 3 });');
       const press = s.indexOf('fleetTrack("sample_start_pressed", { tool: "secret-santa" });');
       return demo > -1 && press > demo && press - demo < 800 &&
         s.lastIndexOf('if (!auto && typeof fleetTrack === "function") {', demo) > -1 &&
@@ -2877,7 +2877,7 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
     idx40.indexOf('class="sampleglimpse"') > idx40.indexOf('class="samplelist"') &&
     idx40.indexOf('class="sampleglimpse"') < idx40.indexOf('class="sampleactions"'));
   check("41: the glimpse wears the recipient card's components with the seed-7 sample",
-    idx40.includes('id="glimpseMatch">Tom<') &&
+    idx40.includes('id="glimpseMatch">Diego<') &&
     idx40.includes('id="glimpseGiftName">Insulated steel water bottle, 32 oz<') &&
     idx40.includes('<span class="budgetchip">Budget: $25-$50</span>') &&
     idx40.includes("Example preview: inside Maya's link"));
@@ -2892,6 +2892,55 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
     idx40.includes("@media (max-width:640px) and (orientation:portrait)") &&
     idx40.includes(".sampleactions{display:flex;gap:8px;margin-top:8px}") &&
     idx40.includes(".langrow{display:flex;justify-content:center;align-items:center;gap:2px 12px;flex-wrap:wrap;margin-top:10px}"));
+}
+
+
+// 42. Sample roster 4 -> 3 (SPEC-SS-SAMPLE3-01, Dec 6, 2026,
+//     Billy: "should the try a sample draw only have 3 names
+//     too? For simplicity" — then, on the Spanish-audience data
+//     (37.3% of audience, 38.5% of draws, 49.6% of recipient
+//     views are Spanish-speaking), Tom's slot became Diego):
+//     the sample now mirrors the draw form's 3-row default.
+//     EN roster Maya / Diego / Sam everywhere the sample lives
+//     (homepage + both query pages + the Start-from-the-sample
+//     draft in app.js); Priya is gone from the sample entirely.
+//     ES/PT landers cut their fourth name the same way
+//     (Andrés / André out; their rosters were already Spanish /
+//     Portuguese names). The seed-7 run for 3 is [1,2,0] —
+//     Maya drew Diego — and every count copy (intro line, pack
+//     strings, demo events, progress line, llms dump) says 3.
+{
+  const rd42 = (f) => fs.readFileSync(new URL("../site/" + f, import.meta.url), "utf8");
+  const en42 = ["index.html", "draw-names-online.html", "secret-santa-generator.html"].map(rd42);
+  check("42: every EN sample page carries the 3-name roster, Priya gone",
+    en42.every((s) => s.includes('var NAMES = ["Maya", "Diego", "Sam"];') && !s.includes("Priya")));
+  check("42: the EN intro line counts three on every sample page",
+    en42.every((s) => s.includes("Three friends in. Three private links out.") && !s.includes("Four friends in.")));
+  check("42: the sample demo events count 3 people / 3 results on every EN page",
+    en42.every((s) => s.includes("people_count: 3") && s.includes("results_count: 3") &&
+      s.includes('sent + " of 3 links ready"')));
+  check("42: Start-from-the-sample drafts the same three names (app.js)",
+    rd42("app.js").includes('var SAMPLE_DRAFT_NAMES = ["Maya", "Diego", "Sam"];'));
+  check("42: the packs' sample lines count three in ES and PT",
+    rd42("i18n-es.js").includes("Entran tres amigos. Salen tres enlaces privados.") &&
+    rd42("i18n-pt.js").includes("Entram três amigos. Saem três links privados.") &&
+    !rd42("i18n-es.js").includes("cuatro amigos") && !rd42("i18n-pt.js").includes("quatro amigos"));
+  check("42: the ES lander sample is Valentina / Diego / Camila with the [1,2,0] table",
+    rd42("amigo-secreto.html").includes('var NAMES = ["Valentina", "Diego", "Camila"];') &&
+    rd42("amigo-secreto.html").includes("var MATCH = [1, 2, 0];") &&
+    !rd42("amigo-secreto.html").includes("Andrés"));
+  check("42: the PT lander sample is Mariana / Diego / Camila with the [1,2,0] table",
+    rd42("amigo-secreto-online.html").includes('var NAMES = ["Mariana", "Diego", "Camila"];') &&
+    rd42("amigo-secreto-online.html").includes("var MATCH = [1, 2, 0];") &&
+    !rd42("amigo-secreto-online.html").includes("André"));
+  check("42: the llms dump matches the shipped samples (3-count, no Priya)",
+    rd42("llms-full.txt").includes("Three friends in. Three private links out.") &&
+    !rd42("llms-full.txt").includes("Priya") &&
+    !rd42("llms-full.txt").includes("Four friends in."));
+  check("42: pins bumped for the changed versioned assets (app rk59, es rk73, pt rk75)",
+    rd42("index.html").includes('src="app.js?v=rk59"') &&
+    rd42("index.html").includes('src="i18n-es.js?v=rk73"') &&
+    rd42("index.html").includes('src="i18n-pt.js?v=rk75"'));
 }
 
 

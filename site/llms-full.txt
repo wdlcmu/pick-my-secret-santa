@@ -35,11 +35,10 @@ Start your draw
 Amigo secreto? Faça o sorteio em português
 Sample draw, not a real one
 Try a sample draw
-Four friends in. Four private links out.
+Three friends in. Three private links out.
 You can run the draw and be in it too: your screen shows the names and the links, never who got whom.
 MayaMaya’s private link
-TomTom’s private link
-PriyaPriya’s private link
+DiegoDiego’s private link
 SamSam’s private link
 Run it again
 Start from the sample
@@ -52,7 +51,7 @@ For Maya
 Sealed — only you can open it
 Tap to open
 Hi Maya. You got:
-Tom
+Diego
 Gift ideas for your match
 Budget: $25-$50
 Outdoors
@@ -389,15 +388,14 @@ Elfster needs accounts. This draw needs none.
 See a sample draw
 Sample draw, not a real one
 Try a sample draw
-Four friends in. Four private links out.
+Three friends in. Three private links out.
 You can run the draw and be in it too: your screen shows the names and the links, never who got whom.
 MayaMaya’s private link
-TomTom’s private link
-PriyaPriya’s private link
+DiegoDiego’s private link
 SamSam’s private link
 Example preview: inside Maya's link
 Hi Maya. You got:
-Tom
+Diego
 Budget: $25-$50
 Outdoors
 Insulated steel water bottle, 32 oz
@@ -4049,7 +4047,7 @@ Small groups work. Three is the smallest group that works. Four or five keeps th
 Counting down to Christmas, Friday, December 25, 2026.
 Start your free draw
 A real small draw, from this site's own sample
-Four friends in. Four private links out. Each match is shown only through its own link. The matches reach each person only through their own link; the one full list opens only for someone who confirms they are not in the draw. Inside Maya's link — an example preview — she got Tom, with six gift ideas inside the budget. A link opens for whoever holds it, so each link goes privately to its person. The organizer's screen shows the names and the links, never who got whom.
+Three friends in. Three private links out. Each match is shown only through its own link. The matches reach each person only through their own link; the one full list opens only for someone who confirms they are not in the draw. Inside Maya's link — an example preview — she got Diego, with six gift ideas inside the budget. A link opens for whoever holds it, so each link goes privately to its person. The organizer's screen shows the names and the links, never who got whom.
 The honest edge of three
 Three people can draw, and nobody draws their own name. The edge, in plain words: with three people, one match gives away the rest. Once you know your match, the other two fall into place. With four people and pairs marked, one match can give away another. Four or more keeps the secret stronger.
 Small group tips the draw supports
@@ -4502,15 +4500,13 @@ Gratis, sin registro, sin correo. Toma unos 2 minutos.
 Ver un sorteo de ejemplo
 Ejemplo: un sorteo de muestra
 Esto es un ejemplo, no un sorteo real.
-Cuatro amigas y amigos se apuntan para el intercambio de la oficina: Valentina, Diego, Camila y Andrés, con un presupuesto de $25.
-Entran cuatro nombres. Salen cuatro enlaces privados:
+Tres amigas y amigos se apuntan para el intercambio de la oficina: Valentina, Diego y Camila, con un presupuesto de $25.
+Entran tres nombres. Salen tres enlaces privados:
 Valentina
 Enlace privado enviado
 Diego
 Enlace privado enviado
 Camila
-Enlace privado enviado
-Andrés
 Enlace privado enviado
 Dentro del enlace de Valentina, solo Valentina ve esto:
 Hola, Valentina. Te tocó regalarle a: Diego
@@ -4667,15 +4663,13 @@ Grátis, sem baixar nada. Leva uns 2 minutos.
 Ver um sorteio de exemplo
 Exemplo: um sorteio de exemplo
 Isto é um exemplo, não um sorteio de verdade.
-Quatro amigas e amigos entram para a troca do escritório: Mariana, Diego, Camila e André, com um valor entre $25 e $50.
-Entram quatro nomes. Saem quatro links privados:
+Três amigas e amigos entram para a troca do escritório: Mariana, Diego e Camila, com um valor entre $25 e $50.
+Entram três nomes. Saem três links privados:
 Mariana
 Link privado enviado
 Diego
 Link privado enviado
 Camila
-Link privado enviado
-André
 Link privado enviado
 Dentro do link da Mariana, só a Mariana vê isto:
 Oi, Mariana. Você tirou: Diego

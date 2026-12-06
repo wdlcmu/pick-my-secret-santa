@@ -1952,9 +1952,9 @@
      blank Step 2 form is where visitors stop. The sample draw on
      screen one already shows a finished draw; this lets a visitor
      turn THAT into their own editable draft in one tap: Step 2
-     opens with the sample's four names filled in (the same four
-     names the sample card and the sample script use — Maya, Tom,
-     Priya, Sam), each row keeping the full names-first shape
+     opens with the sample's three names filled in (the same three
+     names the sample card and the sample script use — Maya, Diego,
+     Sam), each row keeping the full names-first shape
      (editable, removable, optionals behind the same toggle).
      Nothing is drawn and no link exists until the organizer
      confirms with the normal Next / Draw controls — the draft is
@@ -1963,7 +1963,7 @@
      FIRST name edit in the draft (typing or pasting into a name
      field), with entry "sample-draft" and counts only — never a
      name. The draw's own tool_start at draw time is unchanged. */
-  var SAMPLE_DRAFT_NAMES = ["Maya", "Tom", "Priya", "Sam"];
+  var SAMPLE_DRAFT_NAMES = ["Maya", "Diego", "Sam"];
   var sampleDraftActive = false;
   var sampleDraftStarted = false;
   function trackSampleDraftStart() {
@@ -7512,7 +7512,7 @@
 
   /* SPEC-SS-CONVERGE-01: homepage bridges into the module's form.
      The sample card's "Start from the sample" fills the module's
-     rows with the sample four, under the same draft note the wizard
+     rows with the sample three, under the same draft note the wizard
      showed (its three language strings ride along here, since the
      note element itself is gone). */
   var SAMPLE_NOTES = {

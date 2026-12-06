@@ -212,7 +212,7 @@ localStorage.setItem("fleet_ft2",JSON.stringify(ft));
   .vstrip img{width:100%;height:auto;display:block;border-radius:14px;border:2px solid var(--line)}
   .vstrip figcaption{font-size:13px;color:var(--muted);text-align:center;margin-top:5px}
   /* Sample draw section (Task P2, Nov 14, 2026): port of the
-     homepage's worked sample (same real engine run: Maya -> Tom,
+     homepage's worked sample (same real engine run: Maya -> Diego,
      seed 7). Nov 19, 2026: the card now sits on the first screen,
      directly under the hero like the homepage's, and auto-plays
      (see the sample script at the end of the body). The homepage
@@ -661,22 +661,21 @@ localStorage.setItem("fleet_ft2",JSON.stringify(ft));
   </div>
   <section class="block samplecard" aria-label="A sample draw" data-fyg-watch>
       <h2>Try a sample draw</h2>
-      <p>Four friends in. Four private links out.</p>
+      <p>Three friends in. Three private links out.</p>
       <!-- SPEC-SS-AUTOPLAY-01 (Nov 17, 2026): the list sits
            directly under the intro lines, above the buttons, so
            the playing sample is on the first screen; the buttons
            live under the proof they act on. -->
       <ul class="samplelist">
         <li class="locked"><strong class="sname">Maya</strong><span class="sstatus" hidden>Private link ready</span><button type="button" class="slink" data-giver="0" aria-controls="samplePeek">Maya&rsquo;s private link</button></li>
-        <li class="locked"><strong class="sname">Tom</strong><span class="sstatus" hidden>Private link ready</span><button type="button" class="slink" data-giver="1" aria-controls="samplePeek">Tom&rsquo;s private link</button></li>
-        <li class="locked"><strong class="sname">Priya</strong><span class="sstatus" hidden>Private link ready</span><button type="button" class="slink" data-giver="2" aria-controls="samplePeek">Priya&rsquo;s private link</button></li>
-        <li class="locked"><strong class="sname">Sam</strong><span class="sstatus" hidden>Private link ready</span><button type="button" class="slink" data-giver="3" aria-controls="samplePeek">Sam&rsquo;s private link</button></li>
+        <li class="locked"><strong class="sname">Diego</strong><span class="sstatus" hidden>Private link ready</span><button type="button" class="slink" data-giver="1" aria-controls="samplePeek">Diego&rsquo;s private link</button></li>
+        <li class="locked"><strong class="sname">Sam</strong><span class="sstatus" hidden>Private link ready</span><button type="button" class="slink" data-giver="2" aria-controls="samplePeek">Sam&rsquo;s private link</button></li>
       </ul>
       <!-- SPEC-SS-COLDQA1104-06 (Nov 4, 2026): the sample ships PRE-RUN so the
            concrete example is on screen one with zero taps. The revealed state
            below is a real run of this site's own engine (SS_CORE.drawGroup +
-           SS_CORE.pickGifts over the live bank, seed 7): Maya drew Tom, and
-           the card is pick #1 of the six in Tom's link. The button re-runs
+           SS_CORE.pickGifts over the live bank, seed 7): Maya drew Diego, and
+           the card is pick #1 of the six in Diego's link. The button re-runs
            the draw live. Do not hand-edit the match or the card — re-run the
            engine and paste its real output. Nov 7, 2026 (SPEC-SS-SIM1107-01): the
            peek ships SEALED behind each row's own sample link
@@ -690,7 +689,7 @@ localStorage.setItem("fleet_ft2",JSON.stringify(ft));
            ~1% visitor-to-start rate. The button is the sample card's
            own action (Santa landing standard: screen one keeps one
            hero CTA; this lives inside the sample, under its proof).
-           app.js fills the draw form with these four names as a
+           app.js fills the draw form with these three names as a
            draft; nothing is drawn until the organizer taps Draw. -->
       <button class="sampledraft" id="sampleStart" type="button">Start from the sample</button>
       <p class="hint">Tap a name to make it yours. Nothing is drawn until you say so.</p>
@@ -718,7 +717,7 @@ localStorage.setItem("fleet_ft2",JSON.stringify(ft));
         <div id="sampleCard" hidden>
           <div class="personhero">
             <p style="margin:0" id="sampleHi">Hi Maya. You got:</p>
-            <div class="samplematch" id="sampleMatch">Tom</div>
+            <div class="samplematch" id="sampleMatch">Diego</div>
           </div>
           <p class="giftlabel">Gift ideas for your match</p>
           <p style="margin:0"><span class="budgetchip">Budget: $25-$50</span></p>
@@ -1716,7 +1715,7 @@ else{done();}
   /* Sample draw — the homepage living unit (fleet readability +
      movement standard, Nov 1, 2026). Runs the site's OWN draw
      engine (SS_CORE.drawGroup) and gift picker (SS_CORE.pickGifts
-     over the same bank) on four made-up friends, so a visitor
+     over the same bank) on three made-up friends, so a visitor
      watches the real draw happen instead of a picture of one.
      Secrecy shape is the real one: the organizer rows show names
      and link states only, never a pairing; the one pairing shown
@@ -1738,8 +1737,8 @@ else{done();}
      tool; the button still re-runs the draw on tap. */
   var btn = document.getElementById("sampleRun");
   if (!btn || !window.SS_CORE || !window.SS_BANK) return;
-  var NAMES = ["Maya", "Tom", "Priya", "Sam"];
-  var INTERESTS = ["cooking", "outdoors", "books", "music"];
+  var NAMES = ["Maya", "Diego", "Sam"];
+  var INTERESTS = ["cooking", "outdoors", "music"];
   var BAND = "m2550";
   var rows = Array.prototype.slice.call(document.querySelectorAll(".samplelist li"));
   var progress = document.getElementById("sampleProgress") || { textContent: "" }; /* SPEC-SS-HOMEPAGE-SIMPLIFY-01: the status line is deleted; progress writes land on this stub */
@@ -1867,7 +1866,7 @@ else{done();}
     btn.textContent = L("Run it again", "Hacerlo otra vez", "Fazer de novo");
     running = false;
     if (!runAuto && typeof fleetTrack === "function") {
-      fleetTrack("sample_demo_complete", { tool: "secret-santa", demo: true, results_count: 4 });
+      fleetTrack("sample_demo_complete", { tool: "secret-santa", demo: true, results_count: 3 });
     }
     scheduleAuto();
   }
@@ -1999,7 +1998,7 @@ else{done();}
     btn.disabled = true;
     btn.textContent = L("Drawing…", "Sorteando…", "Sorteando…");
     if (!auto && typeof fleetTrack === "function") {
-      fleetTrack("sample_demo_start", { tool: "secret-santa", demo: true, people_count: 4 });
+      fleetTrack("sample_demo_start", { tool: "secret-santa", demo: true, people_count: 3 });
       /* SPEC-SS-MEASURE-03 (Nov 23, 2026): the sample-start press
          event rides the same fire site, so every visitor-started
          sample run counts it exactly once — it previously fired
@@ -2042,7 +2041,7 @@ else{done();}
       var bEl = rows[sent].querySelector(".slink");
       if (bEl) bEl.hidden = false;
       sent++;
-      progress.textContent = ES ? sent + " de 4 enlaces listos" : sent + " of 4 links ready";
+      progress.textContent = ES ? sent + " de 3 enlaces listos" : sent + " of 3 links ready";
       setTimeout(sealNext, RM ? 90 : 380);
     }
     setTimeout(sealNext, RM ? 60 : 650);
