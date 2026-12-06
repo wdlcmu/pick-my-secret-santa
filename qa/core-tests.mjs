@@ -326,12 +326,12 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
     "secret-santa-for-remote-teams.html", "secret-santa-generator-for-classroom.html", "secret-santa-generator-no-sign-up.html",
     "secret-santa-generator-with-exclusions.html", "secret-santa-generator-without-email.html", "secret-santa-generator.html",
     "secret-santa-name-picker.html", "secret-snowflake-generator.html", "virtual-secret-santa.html"];
-  check("all 16 variant draw surfaces load variant-draw.js (versioned ?v=tm11 since the Dec 6 form spec, SPEC-SS-GROUPHINT-02)",
-    variantPages.every(f => fs.readFileSync(new URL("../site/" + f, import.meta.url), "utf8").includes('src="/variant-draw.js?v=tm11"')));
+  check("all 16 variant draw surfaces load variant-draw.js (versioned ?v=tm12 since the Dec 6 form spec, SPEC-SS-GROUPHINT-02)",
+    variantPages.every(f => fs.readFileSync(new URL("../site/" + f, import.meta.url), "utf8").includes('src="/variant-draw.js?v=tm12"')));
   const idxSrc2 = fs.readFileSync(new URL("../site/index.html", import.meta.url), "utf8");
   check("homepage draw surface mounts the shared variant draw (SPEC-SS-CONVERGE-01)",
-    idxSrc2.includes('data-vdraw data-lang="en"') && idxSrc2.includes('src="/variant-draw.js?v=tm11"') &&
-    idxSrc2.includes('href="/variant-draw.css?v=tm7"'));
+    idxSrc2.includes('data-vdraw data-lang="en"') && idxSrc2.includes('src="/variant-draw.js?v=tm12"') &&
+    idxSrc2.includes('href="/variant-draw.css?v=tm8"'));
   // Ask strings: keys exist in both packs with identical key sets.
   const askKeys = ["ask_words.recipient_helper", "ask_words.recipient_privacy",
     "ask_words.chip_grill", "ask_words.chip_trails", "ask_words.chip_chair"];
@@ -2557,9 +2557,9 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
       return plain > 100 && emojiN > 900;
     }));
   check("33 hint: the group-name hint line RENDERS under the group field in all three packs (restored by SPEC-SS-GROUPHINT-02, Dec 6, 2026 — Billy circled the field and asked for the guidance back; the Dec 5 retirement is reversed)",
-    vd3.includes('groupHint: "Your family, team, or company name — or keep the fun one we picked."') &&
-    vd3.includes('groupHint: "El nombre de tu familia, equipo o empresa — o quédate con el divertido que elegimos."') &&
-    vd3.includes('groupHint: "O nome da sua família, equipe ou empresa — ou fique com o divertido que escolhemos."') &&
+    vd3.includes('groupHint: "Your family, team, or company name — or roll the dice for a fun one."') &&
+    vd3.includes('groupHint: "El nombre de tu familia, equipo o empresa — o toca el dado para uno divertido."') &&
+    vd3.includes('groupHint: "O nome da sua família, equipe ou empresa — ou toque no dado para um divertido."') &&
     vd3.includes('form.appendChild(el("p", "vd-grouphint", S.groupHint));') &&
     vdCss3.includes(".vd-grouphint{font-size:15px;color:var(--muted,#5c6650)"));
 }
@@ -2670,13 +2670,13 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
   check("35: strip + still styles exist in variant-draw.css",
     vdCss35.includes('.vd-restore{') && vdCss35.includes('.vd-still{') &&
     vdCss35.includes('.vd-restore-hide{'));
-  check("35: all 16 variant surfaces carry the tm7 stylesheet pin too",
+  check("35: all 16 variant surfaces carry the tm8 stylesheet pin too",
     ["amigo-invisible.html", "amigo-secreto-online.html", "amigo-secreto-sin-correo.html",
      "amigo-secreto.html", "draw-names-online.html", "gift-exchange-name-draw.html", "kris-kringle-generator.html",
      "secret-santa-for-remote-teams.html", "secret-santa-generator-for-classroom.html", "secret-santa-generator-no-sign-up.html",
      "secret-santa-generator-with-exclusions.html", "secret-santa-generator-without-email.html", "secret-santa-generator.html",
      "secret-santa-name-picker.html", "secret-snowflake-generator.html", "virtual-secret-santa.html"]
-      .every(f => fs.readFileSync(new URL("../site/" + f, import.meta.url), "utf8").includes('href="/variant-draw.css?v=tm7"')));
+      .every(f => fs.readFileSync(new URL("../site/" + f, import.meta.url), "utf8").includes('href="/variant-draw.css?v=tm8"')));
 }
 
 
@@ -2853,9 +2853,9 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
     vd40.includes("while (peopleBox.children.length < clean.length) addRow();"));
   check("40 hint: the compact block carries the tightened hint rule (13px on phones)",
     vdCss40.includes(".vd-grouphint{font-size:13px;line-height:1.35;margin-top:4px}"));
-  check("40 pins: the Dec 6 form ships as css tm7 / js tm11 on the homepage too",
-    fs.readFileSync(new URL("../site/index.html", import.meta.url), "utf8").includes('href="/variant-draw.css?v=tm7"') &&
-    fs.readFileSync(new URL("../site/index.html", import.meta.url), "utf8").includes('src="/variant-draw.js?v=tm11"'));
+  check("40 pins: the Dec 6 form ships as css tm8 / js tm12 on the homepage too",
+    fs.readFileSync(new URL("../site/index.html", import.meta.url), "utf8").includes('href="/variant-draw.css?v=tm8"') &&
+    fs.readFileSync(new URL("../site/index.html", import.meta.url), "utf8").includes('src="/variant-draw.js?v=tm12"'));
 }
 
 // 41. Mobile surfacing (SPEC-SS-SURFACE-01, Dec 6, 2026, Billy:
