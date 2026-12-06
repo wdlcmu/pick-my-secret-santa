@@ -2937,6 +2937,9 @@ for (const band of ["u25", "m2550", "m50100", "m100"]) {
     rd42("llms-full.txt").includes("Three friends in. Three private links out.") &&
     !rd42("llms-full.txt").includes("Priya") &&
     !rd42("llms-full.txt").includes("Four friends in."));
+  check("42: giver 0's peek gift stream is the glimpse's stream (rng(curSeed + 7), no appended 0)",
+    en42.every((s) => s.includes("rng(giver ? curSeed + 7 + giver * 13 : curSeed + 7)") &&
+      !s.includes("rng(curSeed + 7 + (giver ? giver * 13 : 0))")));
   check("42: pins bumped for the changed versioned assets (app rk59, es rk73, pt rk75)",
     rd42("index.html").includes('src="app.js?v=rk59"') &&
     rd42("index.html").includes('src="i18n-es.js?v=rk73"') &&

@@ -1826,7 +1826,12 @@ else{done();}
     var hi = document.getElementById("sampleHi");
     if (hi) hi.textContent = L("Hi " + NAMES[giver] + ". You got:",
       "Hola, " + NAMES[giver] + ". Te tocó:", "Oi, " + NAMES[giver] + ". Você tirou:");
-    var rand = window.SS_CORE.rng(curSeed + 7 + (giver ? giver * 13 : 0));
+    /* SPEC-SS-SAMPLE3-01 fix: giver 0 must use rng(curSeed + 7)
+       exactly — the old (curSeed + 7 + 0) stringified an array
+       seed and appended "0", so after any live run the peek's
+       featured gift diverged from the glimpse of the same run
+       that fillGlimpse fills with rng(curSeed + 7). */
+    var rand = window.SS_CORE.rng(giver ? curSeed + 7 + giver * 13 : curSeed + 7);
     var picks = window.SS_CORE.pickGifts(window.SS_BANK.ideas, BAND, INTERESTS[receiver], rand, {});
     document.getElementById("sampleMatch").textContent = NAMES[receiver];
     var ic = document.getElementById("sampleIntCaption");
